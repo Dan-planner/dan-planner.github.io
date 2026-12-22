@@ -1,0 +1,17 @@
+{
+  "id": "my-life",
+  "name": "My Life 2027",
+  "short_name": "My Life",
+  "description": "Planificador personal: metas, ciclos de 12 semanas, hábitos y bienestar",
+  "lang": "es-MX",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#edebe1",
+  "theme_color": "#edebe1",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

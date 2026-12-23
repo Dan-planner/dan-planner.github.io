@@ -1,6 +1,6 @@
 /* Guarda la app para abrirla sin internet. Solo sirve sus propios archivos; nunca ve tus datos. */
 'use strict';
-const VERSION = 'ce991f57cb';
+const VERSION = 'a46fbe041d';
 const CACHE = `mylife-${VERSION}`;
 const FILES = ['manifest.webmanifest', 'icon.png', 'icon-192.png', 'icon-maskable.png'];
 const fresh = (file) => new Request(file, { cache: 'reload' });
@@ -39,4 +39,11 @@ self.addEventListener('fetch', (event) => {
       .then((cache) => cache.match(event.request, { ignoreSearch: true }))
       .then((hit) => hit || fetch(event.request)),
   );
+});
+
+// tocar el aviso de Concentración regresa a la app
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+    .then((pages) => (pages[0] ? pages[0].focus() : self.clients.openWindow('./#/concentracion'))));
 });

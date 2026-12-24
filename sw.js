@@ -1,6 +1,6 @@
 /* Guarda la app para abrirla sin internet. Solo sirve sus propios archivos; nunca ve tus datos. */
 'use strict';
-const VERSION = '2cec2dcff5';
+const VERSION = '6dd2af0823';
 const CACHE = `mylife-${VERSION}`;
 const FILES = ['manifest.webmanifest', 'icon.png', 'icon-192.png', 'icon-maskable.png'];
 const fresh = (file) => new Request(file, { cache: 'reload' });

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IQADCHopPkFPgOdDpJ6vXDYfs+XxarRNvuasS/BOgSo='; style-src 'sha256-8gwV9y5qMkPhch5qxcBpEFTET2sTNDdsTzVz+Lr8UiQ='; img-src 'self' data: blob:; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w5i8bvFUylb6eJ1C3YdPvtNcHqZRGqnlhn98bD5iHf8='; style-src 'sha256-kA+bSHinjitJ7Uy4Ekl1SZfqmPdUlEpCIfXTaG3PiAc='; img-src 'self' data: blob:; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#edebe1">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1340,6 +1340,7 @@ kbd {
   border-radius: var(--r-card);
   background: var(--pond-deep);
   isolation: isolate;
+  container: hero / inline-size;
 }
 .pond {
   display: block;
@@ -1379,6 +1380,7 @@ kbd {
   margin-top: 0.5rem;
   color: rgb(251 249 241 / 0.9);
   font-size: 1.0625rem;
+  text-wrap: balance;
 }
 .hero-pause {
   position: absolute;
@@ -1596,8 +1598,23 @@ button.stat:hover .stat-label {
     grid-column: 1 / -1;
   }
 }
+@container home-col (max-width: 34rem) {
+  .is-two .home-col > .widget.is-half {
+    grid-column: 1 / -1;
+  }
+}
+/* el renglón de abajo se parte antes de llegar a la flor */
+@container hero (min-width: 34rem) {
+  .hero-sub {
+    max-width: calc(100cqw - 11rem);
+  }
+}
 .col-narrow {
   grid-column: 1 / -1;
+}
+/* en tablet, dos columnas que terminan parejas */
+.home-grid.is-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .is-organizing .widget {
   outline: 2px dashed var(--line-strong);
@@ -1763,7 +1780,7 @@ ol.slots .slot + .slot {
 .group + .group {
   margin-top: 0.75rem;
 }
-.group h3 {
+.group :is(h2, h3) {
   color: var(--muted);
   font-size: 0.875rem;
   font-weight: 400;
@@ -1842,6 +1859,16 @@ ol.slots .slot + .slot {
 }
 .goal-head .dot {
   align-self: center;
+}
+.goal-icon {
+  flex: none;
+  align-self: center;
+  height: 1rem;
+  color: color-mix(in srgb, var(--dot) 65%, var(--text));
+}
+/* si alguno lleva icono, los puntos ocupan el mismo ancho para que los nombres sigan en línea */
+.goals:has(.goal-icon) .goal-head > .dot {
+  margin-inline: 0.25rem;
 }
 .goal-head .row-title {
   flex: 1;
@@ -1956,6 +1983,11 @@ ol.slots .slot + .slot {
 /* media tarjeta angosta: pecera y cifra más chicas */
 .widget.is-half {
   container-type: inline-size;
+}
+@container (max-width: 15rem) {
+  .water-actions .unit {
+    display: none;
+  }
 }
 @container (max-width: 12.75rem) {
   .water {
@@ -2125,30 +2157,23 @@ ol.slots .slot + .slot {
     grid-column: auto;
   }
   .home-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
-  .col-main {
-    grid-area: 1 / 1;
-  }
-  .col-side {
-    grid-area: 2 / 1;
-  }
-  .col-mid {
-    grid-area: 1 / 2 / span 2;
+  /* para acomodarlas, una lista sola: se ve qué va antes y qué después */
+  .is-organizing .col-narrow {
+    width: min(100%, 44rem);
+    margin-inline: auto;
   }
 }
 @media (max-width: 56rem) {
-  .home-top,
-  .home-grid {
+  .home-top {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
+  }
+  .home-top.is-two {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   }
   .hero {
     min-height: 15rem;
-  }
-  .col-narrow {
-    grid-area: auto;
   }
 }
 @media (max-width: 40rem) {
@@ -2224,7 +2249,10 @@ ol.slots .slot + .slot {
     grid-row: 1;
     grid-column: 3;
   }
-  .habit > .iconbtn {
+  /* con su propio lugar: encima del "+" lo taparía */
+  .habit > .iconbtn,
+  .home-grid .habit > .iconbtn {
+    position: static;
     grid-row: 1;
     grid-column: 4;
   }
@@ -2291,6 +2319,16 @@ ol.slots .slot + .slot {
 }
 .vision-grid {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+}
+/* en tablet vertical la columna lateral ocupa todo el ancho: sus tarjetas van en dos columnas */
+.side,
+.focus-side {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  align-items: start;
+}
+.side > .plan-col:empty {
+  display: none;
 }
 .sub {
   margin: 1rem 0 0.375rem;
@@ -3051,18 +3089,23 @@ button.timeline-row:hover .row-title {
   .mood-map {
     gap: 0.1875rem;
   }
-  /* en una columna, el día elegido va justo debajo del calendario */
-  .month .plan-col {
+  /* el calendario y el día elegido van a todo el ancho; lo demás, en dos columnas si caben */
+  .month .plan-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  }
+  .month .plan-grid > .plan-col {
     display: contents;
   }
-  .month .widget {
-    order: 2;
-  }
   .month .calendar {
+    grid-column: 1 / -1;
     order: 0;
   }
   .month .day-panel {
+    grid-column: 1 / -1;
     order: 1;
+  }
+  .month .under {
+    order: 2;
   }
 }
 @media (min-width: 40.01rem) {
@@ -3785,8 +3828,8 @@ button.timeline-row:hover .row-title {
 .card-intention .grow-input::placeholder {
   font-weight: 400;
 }
-.evening .grow-input,
-.evening .grow-box::after {
+:is(.evening, .has-evening) :is(.card-gratitud, .card-reflexion) .grow-input,
+:is(.evening, .has-evening) :is(.card-gratitud, .card-reflexion) .grow-box::after {
   min-height: 5rem;
 }
 .task + .task {
@@ -3812,16 +3855,6 @@ button.timeline-row:hover .row-title {
   }
   .plan .row > .row-menu:not(:last-child) {
     right: 1.5rem;
-  }
-  .col-log .habit {
-    position: relative;
-  }
-  .col-log .habit > .iconbtn {
-    position: absolute;
-    top: 0.5rem;
-    right: 0;
-    margin: 0;
-    background: var(--surface);
   }
 }
 .subrows {
@@ -3938,24 +3971,13 @@ button.timeline-row:hover .row-title {
     grid-column: 1 / -1;
   }
   .today-grid {
+    grid-template-rows: auto;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .today-grid .col-log,
   .today-grid .evening {
     grid-row: auto;
     grid-column: 1 / -1;
-  }
-  /* dos columnas que el navegador equilibra según cuántos hábitos haya */
-  .today-grid .col-log {
-    display: block;
-    columns: 2;
-    column-gap: 1rem;
-  }
-  .today-grid .col-log > .widget {
-    break-inside: avoid;
-  }
-  .today-grid .col-log > .widget + .widget {
-    margin-top: 1rem;
   }
 }
 @media (max-width: 56rem) {
@@ -3993,9 +4015,6 @@ button.timeline-row:hover .row-title {
   }
   .today-grid .widget {
     order: 3;
-  }
-  .today-grid .col-log > .widget + .widget {
-    margin-top: 0;
   }
   .today-grid .card-must {
     order: 0;
@@ -4354,11 +4373,18 @@ html[data-theme='noche'] .chart-slot.is-on .chart-bar {
 }
 
 /* barras con nombre */
+.hbars-box {
+  container: hbars / inline-size;
+}
 .hbars {
   display: grid;
   grid-template-columns: minmax(4.5rem, max-content) minmax(3rem, 1fr) auto auto;
   align-items: center;
   gap: 0.625rem 0.75rem;
+}
+/* sin nota al final, la cifra llega a la orilla */
+.hbars.is-plain {
+  grid-template-columns: minmax(4.5rem, max-content) minmax(3rem, 1fr) auto;
 }
 .hbars-row {
   display: grid;
@@ -4402,6 +4428,25 @@ html[data-theme='noche'] .chart-slot.is-on .chart-bar {
 }
 .hbars-text {
   text-align: right;
+}
+/* en una tarjeta angosta la barra baja y ocupa todo el ancho; si no, quedaría en unos cuantos pixeles */
+@container hbars (max-width: 22rem) {
+  .hbars {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .hbars.is-plain {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .hbars-row {
+    row-gap: 0.25rem;
+  }
+  .hbars-name {
+    max-width: none;
+  }
+  .hbars-tracks {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
 }
 .hbars-note {
   color: var(--muted);
@@ -4683,7 +4728,7 @@ html[data-theme='noche'] .chart-slot.is-on .chart-bar {
 .well-grid,
 .pond-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
   align-items: start;
   gap: 1rem;
 }
@@ -5164,7 +5209,6 @@ html[data-pond='off'] .pond-hero {
   }
 }
 @media (max-width: 56rem) {
-  .well-grid,
   .pond-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -5196,9 +5240,6 @@ html[data-pond='off'] .pond-hero {
   }
   .hbars {
     gap: 0.625rem 0.5rem;
-  }
-  .hbars-name {
-    max-width: 8rem;
   }
 }
 @media (max-width: 44rem) {
@@ -5291,6 +5332,10 @@ html[data-pond='off'] .pond-hero {
 }
 .rows.is-stacked .row-body > .row-title {
   flex: none;
+}
+
+.tasks + .input {
+  margin-top: 0.75rem;
 }
 
 /* ---------- Proyectos: lista ---------- */
@@ -5669,6 +5714,7 @@ button.chip-project:hover {
   z-index: 1;
   top: calc(50% - 0.3125rem);
   left: calc(var(--x) * 100% - 0.3125rem);
+  cursor: pointer;
 }
 .gantt-dot.is-done {
   background: var(--text);
@@ -5893,6 +5939,23 @@ div + .facts {
   }
   .step .row-body > .row-title {
     flex: none;
+  }
+}
+
+/* el nombre se acomoda en los renglones que necesite; los botones se quedan juntos a su derecha */
+@media (min-width: 44.01rem) {
+  .projects-page .page-head.has-back {
+    flex-wrap: nowrap;
+  }
+  .projects-page .page-head.has-back > .page-heading {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .projects-page .page-head.has-back > :not(.page-heading) {
+    flex: none;
+  }
+  .projects-page .page-head.has-back > .spacer {
+    display: none;
   }
 }
 
@@ -6376,6 +6439,7 @@ div + .facts {
   flex-direction: column;
   gap: 1rem;
   min-width: 0;
+  container: settings / inline-size;
 }
 .setting {
   display: flex;
@@ -6391,14 +6455,28 @@ div + .facts {
 }
 .setting-text {
   display: flex;
-  flex: 1 1 12rem;
+  flex: 1 1 8rem;
   flex-direction: column;
+  min-width: 0;
 }
+.setting-text:has(.field-hint) {
+  flex-basis: 9rem;
+}
+/* el control mide lo que necesita: a la derecha si cabe y, si no, debajo y alineado con su nombre */
 .setting-control {
   display: flex;
-  flex: 0 1 17rem;
+  flex: 0 1 auto;
   justify-content: flex-end;
   min-width: 0;
+  max-width: 100%;
+}
+.setting:has(input[type='text'], input[type='time'], select) .setting-control {
+  flex-basis: 17rem;
+}
+@container settings (max-width: 32rem) {
+  .setting:has(input[type='text'], input[type='time'], select) .setting-control {
+    flex-basis: 12rem;
+  }
 }
 .input.short {
   width: 7rem;
@@ -6501,12 +6579,12 @@ div + .facts {
   .themes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .setting-control {
-    flex-basis: auto;
+  .setting-text,
+  .setting-text:has(.field-hint) {
+    flex-basis: 11rem;
   }
-  .setting:has(input[type='text'], input[type='time'], select, .btn, .segmented) .setting-control {
+  .setting:has(input[type='text'], input[type='time'], select) .setting-control {
     flex-basis: 100%;
-    justify-content: flex-start;
   }
 }
 
@@ -8127,7 +8205,7 @@ button.review-tile:hover {
 .list-tools .filter {
   width: auto;
 }
-.list-results .group h3 .meta {
+.list-results .group h2 .meta {
   font-weight: 400;
 }
 .list-results .input.quick {
@@ -8268,6 +8346,39 @@ button.review-tile:hover {
   margin-left: -1rem;
 }
 
+/* ---------- Guía ---------- */
+
+.guide-topic + .guide-topic {
+  border-top: 1px solid var(--line);
+}
+.guide-topic > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  cursor: pointer;
+  list-style: none;
+}
+.guide-topic > summary::-webkit-details-marker {
+  display: none;
+}
+.guide-topic h3 {
+  flex: 1;
+  font-size: 1rem;
+  font-weight: 500;
+}
+.guide-topic > summary > .icon {
+  color: var(--muted);
+  transition: transform var(--fast) var(--ease);
+}
+.guide-topic[open] > summary > .icon {
+  transform: rotate(180deg);
+}
+.guide-topic > .bullets {
+  gap: 0.5rem;
+  padding: 0 0 1rem 3.25rem;
+}
+
 /*
  * Poco espacio para el tamaño de letra elegido: la app pone html.is-tight cuando caben menos de 20 letras a lo ancho
  * (letra "Mayor" en un celular, o una pantalla muy angosta). Se compactan márgenes y se quitan adornos, nunca datos.
@@ -8353,6 +8464,9 @@ button.review-tile:hover {
 /* la barra baja para que el nombre y la cifra quepan en un renglón */
 .is-tight .hbars {
   grid-template-columns: minmax(0, 1fr) auto auto;
+}
+.is-tight .hbars.is-plain {
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 .is-tight .hbars-row {
   row-gap: 0.375rem;
@@ -9147,7 +9261,7 @@ button.review-tile:hover {
 (function (root) {
   'use strict';
   const ML = root.ML || (root.ML = {});
-  const PATHS = {"house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\" /><path d=\"M12 2v2\" /><path d=\"M12 20v2\" /><path d=\"m4.93 4.93 1.41 1.41\" /><path d=\"m17.66 17.66 1.41 1.41\" /><path d=\"M2 12h2\" /><path d=\"M20 12h2\" /><path d=\"m6.34 17.66-1.41 1.41\" /><path d=\"m19.07 4.93-1.41 1.41\" />","calendar-days":"<path d=\"M8 2v3\" /><path d=\"M16 2v3\" /><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /><path d=\"M3 9h18\" /><path d=\"M8 13h.01\" /><path d=\"M12 13h.01\" /><path d=\"M16 13h.01\" /><path d=\"M8 17h.01\" /><path d=\"M12 17h.01\" /><path d=\"M16 17h.01\" />","calendar-range":"<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /><path d=\"M16 2v3\" /><path d=\"M3 9h18\" /><path d=\"M8 2v3\" /><path d=\"M17 13h-6\" /><path d=\"M13 17H7\" /><path d=\"M7 13h.01\" /><path d=\"M17 17h.01\" />","calendar-clock":"<path d=\"M16 2v3\" /><path d=\"M17 15.5v1.7l1 .625\" /><path d=\"M21 8.936V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.935\" /><path d=\"M3 9h9.873\" /><path d=\"M8 2v3\" /><circle cx=\"17\" cy=\"17\" r=\"5\" />","calendar-plus":"<path d=\"M16 18h6\" /><path d=\"M16 2v3\" /><path d=\"M19 15v6\" /><path d=\"M21 11.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8.3\" /><path d=\"M3 9h18\" /><path d=\"M8 2v3\" />","calendar":"<path d=\"M8 2v3\" /><path d=\"M16 2v3\" /><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /><path d=\"M3 9h18\" />","target":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><circle cx=\"12\" cy=\"12\" r=\"6\" /><circle cx=\"12\" cy=\"12\" r=\"2\" />","repeat":"<path d=\"m17 2 4 4-4 4\" /><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\" /><path d=\"m7 22-4-4 4-4\" /><path d=\"M21 13v1a4 4 0 0 1-4 4H3\" />","heart-pulse":"<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\" /><path d=\"M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\" />","folder-kanban":"<path d=\"M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2\" /><path d=\"M8 10v4\" /><path d=\"M12 10v2\" /><path d=\"M16 10v6\" />","graduation-cap":"<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\" /><path d=\"M22 10v6\" /><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\" />","fish":"<path d=\"M6.5 12c.94-3.46 4.94-6 8.5-6s6.06 2.54 7 6c-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6\" /><path d=\"M18 12v.5\" /><path d=\"M16 17.93a9.77 9.77 0 0 1 0-11.86\" /><path d=\"M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33\" /><path d=\"M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4\" /><path d=\"m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98\" />","wallet":"<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\" /><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\" />","notebook-pen":"<path d=\"M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4\" /><path d=\"M2 6h4\" /><path d=\"M2 10h4\" /><path d=\"M2 14h4\" /><path d=\"M2 18h4\" /><path d=\"M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\" />","timer":"<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\" /><line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\" /><circle cx=\"12\" cy=\"14\" r=\"8\" />","chart-column":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\" /><path d=\"M18 17V9\" /><path d=\"M13 17V5\" /><path d=\"M8 17v-3\" />","clipboard-check":"<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\" /><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\" /><path d=\"m9 14 2 2 4-4\" />","settings":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /><circle cx=\"12\" cy=\"12\" r=\"3\" />","trash-2":"<path d=\"M10 11v6\" /><path d=\"M14 11v6\" /><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" /><path d=\"M3 6h18\" /><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" />","plus":"<path d=\"M5 12h14\" /><path d=\"M12 5v14\" />","minus":"<path d=\"M5 12h14\" />","search":"<path d=\"m21 21-4.34-4.34\" /><circle cx=\"11\" cy=\"11\" r=\"8\" />","check":"<path d=\"M20 6 9 17l-5-5\" />","x":"<path d=\"M18 6 6 18\" /><path d=\"m6 6 12 12\" />","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /><path d=\"m15 5 4 4\" />","undo-2":"<path d=\"M9 14 4 9l5-5\" /><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11\" />","chevron-left":"<path d=\"m15 18-6-6 6-6\" />","chevron-right":"<path d=\"m9 18 6-6-6-6\" />","chevron-down":"<path d=\"m6 9 6 6 6-6\" />","chevron-up":"<path d=\"m18 15-6-6-6 6\" />","ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\" /><circle cx=\"19\" cy=\"12\" r=\"1\" /><circle cx=\"5\" cy=\"12\" r=\"1\" />","grip-vertical":"<circle cx=\"9\" cy=\"12\" r=\"1\" /><circle cx=\"9\" cy=\"5\" r=\"1\" /><circle cx=\"9\" cy=\"19\" r=\"1\" /><circle cx=\"15\" cy=\"12\" r=\"1\" /><circle cx=\"15\" cy=\"5\" r=\"1\" /><circle cx=\"15\" cy=\"19\" r=\"1\" />","eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\" /><circle cx=\"12\" cy=\"12\" r=\"3\" />","eye-off":"<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49\" /><path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\" /><path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\" /><path d=\"m2 2 20 20\" />","pause":"<rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\" /><rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\" />","play":"<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\" />","download":"<path d=\"M12 15V3\" /><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /><path d=\"m7 10 5 5 5-5\" />","upload":"<path d=\"M12 3v12\" /><path d=\"m17 8-5-5-5 5\" /><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" />","lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /><path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />","arrow-up":"<path d=\"m5 12 7-7 7 7\" /><path d=\"M12 19V5\" />","arrow-down":"<path d=\"M12 5v14\" /><path d=\"m19 12-7 7-7-7\" />","arrow-right":"<path d=\"M5 12h14\" /><path d=\"m12 5 7 7-7 7\" />","arrow-left-right":"<path d=\"M8 3 4 7l4 4\" /><path d=\"M4 7h16\" /><path d=\"m16 21 4-4-4-4\" /><path d=\"M20 17H4\" />","flag":"<path d=\"M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528\" />","clock":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 6v6l4 2\" />","tag":"<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\" /><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />","info":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 16v-4\" /><path d=\"M12 8h.01\" />","triangle-alert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /><path d=\"M12 9v4\" /><path d=\"M12 17h.01\" />","hard-drive":"<path d=\"M10 16h.01\" /><path d=\"M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\" /><path d=\"M21.946 12.013H2.054\" /><path d=\"M6 16h.01\" />","panel-left-close":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /><path d=\"M9 3v18\" /><path d=\"m16 15-3-3 3-3\" />","panel-left-open":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /><path d=\"M9 3v18\" /><path d=\"m14 9 3 3-3 3\" />","droplet":"<path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7\" />","moon":"<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\" />","bed":"<path d=\"M2 4v16\" /><path d=\"M2 8h18a2 2 0 0 1 2 2v10\" /><path d=\"M2 17h20\" /><path d=\"M6 8v9\" />","smile":"<path d=\"M15 10V9\" /><path d=\"M16.472 15a6 6 0 0 1-8.943 0\" /><path d=\"M9 10V9\" /><circle cx=\"12\" cy=\"12\" r=\"10\" />","frown":"<path d=\"M15 10V9\" /><path d=\"M9 10V9\" /><path d=\"M9 16a5 5 0 0 1 6 0\" /><circle cx=\"12\" cy=\"12\" r=\"10\" />","meh":"<path d=\"M15 10V9\" /><path d=\"M8 16h8\" /><path d=\"M9 10V9\" /><circle cx=\"12\" cy=\"12\" r=\"10\" />","laugh":"<path d=\"M15 10V9\" /><path d=\"M7.084 14.302a5.12 5.12 0 0 0 9.833 0 .24.24 0 0 0-.235-.302H7.32a.24.24 0 0 0-.235.302\" /><path d=\"M9 10V9\" /><circle cx=\"12\" cy=\"12\" r=\"10\" />","angry":"<path d=\"M15 12v-1.584\" /><path d=\"M17 10a5 5 0 0 0-3 1\" /><path d=\"M7 10a5 5 0 0 1 3 1\" /><path d=\"M9 12v-1.584\" /><path d=\"M9 17a5 5 0 0 1 6.001 0\" /><circle cx=\"12\" cy=\"12\" r=\"10\" />","dumbbell":"<path d=\"M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z\" /><path d=\"m2.5 21.5 1.4-1.4\" /><path d=\"m20.1 3.9 1.4-1.4\" /><path d=\"M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z\" /><path d=\"m9.6 14.4 4.8-4.8\" />","book-open":"<path d=\"M12 5v16\" /><path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\" />","languages":"<path d=\"m5 8 6 6\" /><path d=\"m4 14 6-6 2-3\" /><path d=\"M2 5h12\" /><path d=\"M7 2h1\" /><path d=\"m22 22-5-10-5 10\" /><path d=\"M14 18h6\" />","user":"<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\" /><circle cx=\"12\" cy=\"7\" r=\"4\" />","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /><path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /><circle cx=\"9\" cy=\"7\" r=\"4\" />","sticky-note":"<path d=\"M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z\" /><path d=\"M15 3v5a1 1 0 0 0 1 1h5\" />","list-todo":"<path d=\"M13 5h8\" /><path d=\"M13 12h8\" /><path d=\"M13 19h8\" /><path d=\"m3 17 2 2 4-4\" /><rect x=\"3\" y=\"4\" width=\"6\" height=\"6\" rx=\"1\" />","palette":"<path d=\"M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z\" /><circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\" /><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\" /><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\" /><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /><path d=\"m9 12 2 2 4-4\" />","quote":"<path d=\"M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z\" /><path d=\"M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z\" />","flame":"<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\" />","bus":"<path d=\"M8 6v6\" /><path d=\"M15 6v6\" /><path d=\"M2 12h19.6\" /><path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2s-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\" /><circle cx=\"7\" cy=\"18\" r=\"2\" /><path d=\"M9 18h5\" /><circle cx=\"16\" cy=\"18\" r=\"2\" />","briefcase":"<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\" /><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\" />","inbox":"<polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\" /><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11\" />","phone-off":"<path d=\"M10.1 13.9a14 14 0 0 0 3.732 2.668 1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2 18 18 0 0 1-12.728-5.272\" /><path d=\"M22 2 2 22\" /><path d=\"M4.76 13.582A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 .244.473\" />","utensils":"<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" /><path d=\"M7 2v20\" /><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7\" />","mic":"<path d=\"M12 19v3\" /><path d=\"M19 10v2a7 7 0 0 1-14 0v-2\" /><rect x=\"9\" y=\"2\" width=\"6\" height=\"13\" rx=\"3\" />","file-up":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /><path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /><path d=\"M12 12v6\" /><path d=\"m15 15-3-3-3 3\" />","sliders-horizontal":"<path d=\"M10 5H3\" /><path d=\"M12 19H3\" /><path d=\"M14 3v4\" /><path d=\"M16 17v4\" /><path d=\"M21 12h-9\" /><path d=\"M21 19h-5\" /><path d=\"M21 5h-7\" /><path d=\"M8 10v4\" /><path d=\"M8 12H3\" />","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /><path d=\"M3 3v5h5\" />","star":"<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z\" />","compass":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z\" />","layout-grid":"<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\" />","bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />","image":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /><circle cx=\"9\" cy=\"9\" r=\"2\" /><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />","trophy":"<path d=\"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2\" /><path d=\"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2\" /><path d=\"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3\" /><path d=\"M4 22h16\" /><path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\" /><path d=\"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3\" />","archive":"<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\" /><path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\" /><path d=\"M10 12h4\" />","archive-restore":"<path d=\"M12 13v8\" /><path d=\"M20 8v11a2 2 0 0 1-2 2h-2\" /><path d=\"M4 8v11a2 2 0 0 0 2 2h2\" /><path d=\"m9 16 3-3 3 3\" /><rect x=\"2\" y=\"3\" width=\"20\" height=\"5\" rx=\"1\" />","mail":"<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\" /><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\" />","milestone":"<path d=\"M12 13v8\" /><path d=\"M12 3v3\" /><path d=\"M18.172 6a2 2 0 0 1 1.414.586l2.06 2.06a1.207 1.207 0 0 1 0 1.708l-2.06 2.06a2 2 0 0 1-1.414.586H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z\" />","lock-open":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /><path d=\"M7 11V7a5 5 0 0 1 9.9-1\" />","keyboard":"<path d=\"M10 8h.01\" /><path d=\"M12 12h.01\" /><path d=\"M14 8h.01\" /><path d=\"M16 12h.01\" /><path d=\"M18 8h.01\" /><path d=\"M6 8h.01\" /><path d=\"M7 16h10\" /><path d=\"M8 12h.01\" /><rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\" />","type":"<path d=\"M12 4v16\" /><path d=\"M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2\" /><path d=\"M9 20h6\" />","feather":"<path d=\"M14.086 18.412A2 2 0 0 1 12.67 19H5v-7.672a2 2 0 0 1 .586-1.414L11.75 3.75a6 6 0 1 1 8.49 8.49z\" /><path d=\"M16 8 2 22\" /><path d=\"M17.488 15H9\" />","copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />","layers":"<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\" /><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\" /><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\" />","heart":"<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\" />","columns-3":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /><path d=\"M9 3v18\" /><path d=\"M15 3v18\" />","sunset":"<path d=\"M12 9V3\" /><path d=\"m15 6-3 3-3-3\" /><path d=\"M16 17a4 4 0 0 0-8 0\" /><path d=\"m19.07 9.93-1.41 1.41\" /><path d=\"M2 17h2\" /><path d=\"M20 17h2\" /><path d=\"M22 21H2\" /><path d=\"m4.93 9.93 1.41 1.41\" />","crosshair":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><line x1=\"22\" x2=\"18\" y1=\"12\" y2=\"12\" /><line x1=\"6\" x2=\"2\" y1=\"12\" y2=\"12\" /><line x1=\"12\" x2=\"12\" y1=\"6\" y2=\"2\" /><line x1=\"12\" x2=\"12\" y1=\"22\" y2=\"18\" />","coffee":"<path d=\"M10 2v2\" /><path d=\"M14 2v2\" /><path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\" /><path d=\"M6 2v2\" />","annoyed":"<path d=\"M14 10h2\" /><path d=\"M8 10h2\" /><path d=\"M8 16h8\" /><circle cx=\"12\" cy=\"12\" r=\"10\" />","thermometer":"<path d=\"M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0\" />","flask-conical":"<path d=\"M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2\" /><path d=\"M6.453 15h11.094\" /><path d=\"M8.5 2h7\" />","filter":"<path d=\"M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z\" />","wind":"<path d=\"M12.8 19.6A2 2 0 1 0 14 16H2\" /><path d=\"M17.5 8a2.5 2.5 0 1 1 2 4H2\" /><path d=\"M9.8 4.4A2 2 0 1 1 11 8H2\" />","brush-cleaning":"<path d=\"m16 22-1-4\" /><path d=\"M19 14a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2h-3a1 1 0 0 1-1-1V4a2 2 0 0 0-4 0v5a1 1 0 0 1-1 1H6a2 2 0 0 0-2 2v1a1 1 0 0 0 1 1\" /><path d=\"M19 14H5l-1.973 6.767A1 1 0 0 0 4 22h16a1 1 0 0 0 .973-1.233z\" /><path d=\"m8 22 1-4\" />","brush":"<path d=\"m11 10 3 3\" /><path d=\"M6.5 21A3.5 3.5 0 1 0 3 17.5a2.62 2.62 0 0 1-.708 1.792A1 1 0 0 0 3 21z\" /><path d=\"M9.969 17.031 21.378 5.624a1 1 0 0 0-3.002-3.002L6.967 14.031\" />","history":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /><path d=\"M3 3v5h5\" /><path d=\"M12 7v5l4 2\" />","ruler":"<path d=\"M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z\" /><path d=\"m14.5 12.5 2-2\" /><path d=\"m11.5 9.5 2-2\" /><path d=\"m8.5 6.5 2-2\" /><path d=\"m17.5 15.5 2-2\" />","refresh-cw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /><path d=\"M21 3v5h-5\" /><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /><path d=\"M8 16H3v5\" />","lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\" /><path d=\"M9 18h6\" /><path d=\"M10 22h4\" />","zap":"<path d=\"M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z\" />","grid-3x3":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /><path d=\"M3 9h18\" /><path d=\"M3 15h18\" /><path d=\"M9 3v18\" /><path d=\"M15 3v18\" />","trending-up":"<path d=\"M16 7h6v6\" /><path d=\"m22 7-8.5 8.5-5-5L2 17\" />","trending-down":"<path d=\"M16 17h6v-6\" /><path d=\"m22 17-8.5-8.5-5 5L2 7\" />","table-2":"<path d=\"M3 9h18\" /><path d=\"M9 3v18\" /><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" />","leaf":"<path d=\"M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20\" /><path d=\"M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13\" />","wheat":"<path d=\"M2 22 16 8\" /><path d=\"M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94\" /><path d=\"M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94\" /><path d=\"M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94\" /><path d=\"M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4\" /><path d=\"M11.47 17.47 13 19l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L5 19l1.53-1.53a3.5 3.5 0 0 1 4.94 0\" /><path d=\"M15.47 13.47 17 15l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L9 15l1.53-1.53a3.5 3.5 0 0 1 4.94 0\" /><path d=\"M19.47 9.47 21 11l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L13 11l1.53-1.53a3.5 3.5 0 0 1 4.94 0\" />","camera":"<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\" /><circle cx=\"12\" cy=\"13\" r=\"3\" />","medal":"<path d=\"M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15\" /><path d=\"M11 12 5.12 2.2\" /><path d=\"m13 12 5.88-9.8\" /><path d=\"M8 7h8\" /><circle cx=\"12\" cy=\"17\" r=\"5\" /><path d=\"M12 18v-2h-.5\" />","link":"<path d=\"m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13\" /><path d=\"m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11\" /><path d=\"m9 15 6-6\" />","receipt":"<path d=\"M12 17V7\" /><path d=\"M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8\" /><path d=\"M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z\" />","piggy-bank":"<path d=\"M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z\" /><path d=\"M16 10h.01\" /><path d=\"M2 8v1a2 2 0 0 0 2 2h1\" />","banknote":"<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\" /><circle cx=\"12\" cy=\"12\" r=\"2\" /><path d=\"M6 12h.01M18 12h.01\" />","credit-card":"<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\" /><line x1=\"2\" x2=\"22\" y1=\"10\" y2=\"10\" /><path d=\"M6 14h2\" />","file-text":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /><path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /><path d=\"M10 9H8\" /><path d=\"M16 13H8\" /><path d=\"M16 17H8\" />","award":"<path d=\"m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526\" /><circle cx=\"12\" cy=\"8\" r=\"6\" />","bookmark":"<path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\" />","key-round":"<path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\" /><circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />","shopping-cart":"<path d=\"m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18\" /><path d=\"M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25\" /><circle cx=\"18\" cy=\"20\" r=\"2\" /><circle cx=\"8\" cy=\"20\" r=\"2\" />","gift":"<path d=\"M12 7v14\" /><path d=\"M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\" /><path d=\"M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5\" /><rect x=\"3\" y=\"7\" width=\"18\" height=\"4\" rx=\"1\" />","shirt":"<path d=\"M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23\" />","plug":"<path d=\"M12 22v-5\" /><path d=\"M15 8V2\" /><path d=\"M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z\" /><path d=\"M9 8V2\" />","stethoscope":"<path d=\"M11 2v2\" /><path d=\"M5 2v2\" /><path d=\"M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1\" /><path d=\"M8 15a6 6 0 0 0 12 0v-3\" /><circle cx=\"20\" cy=\"10\" r=\"2\" />","gamepad-2":"<line x1=\"6\" x2=\"10\" y1=\"11\" y2=\"11\" /><line x1=\"8\" x2=\"8\" y1=\"9\" y2=\"13\" /><line x1=\"15\" x2=\"15.01\" y1=\"12\" y2=\"12\" /><line x1=\"18\" x2=\"18.01\" y1=\"10\" y2=\"10\" /><path d=\"M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5\" />","circle-dollar-sign":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8\" /><path d=\"M12 18V6\" />","hand-coins":"<path d=\"M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17\" /><path d=\"m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9\" /><path d=\"m2 16 6 6\" /><circle cx=\"16\" cy=\"9\" r=\"2.9\" /><circle cx=\"6\" cy=\"5\" r=\"3\" />","landmark":"<path d=\"M10 18v-7\" /><path d=\"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z\" /><path d=\"M14 18v-7\" /><path d=\"M18 18v-7\" /><path d=\"M3 22h18\" /><path d=\"M6 18v-7\" />","library":"<path d=\"m16 6 4 14\" /><path d=\"M12 6v14\" /><path d=\"M8 8v12\" /><path d=\"M4 4v16\" />","plane":"<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2\" />","car":"<path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\" /><circle cx=\"7\" cy=\"17\" r=\"2\" /><path d=\"M9 17h6\" /><circle cx=\"17\" cy=\"17\" r=\"2\" />","baby":"<path d=\"M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5\" /><path d=\"M15 12h.01\" /><path d=\"M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1\" /><path d=\"M9 12h.01\" />","dog":"<path d=\"M11.25 16.25h1.5L12 17z\" /><path d=\"M16 14v.5\" /><path d=\"M4.42 11.247A13.2 13.2 0 0 0 4 14.556C4 18.728 7.582 21 12 21s8-2.272 8-6.444a11.7 11.7 0 0 0-.493-3.309\" /><path d=\"M8 14v.5\" /><path d=\"M8.5 8.5c-.384 1.05-1.083 2.028-2.344 2.5-1.931.722-3.576-.297-3.656-1-.113-.994 1.177-6.53 4-7 1.923-.321 3.651.845 3.651 2.235A7.5 7.5 0 0 1 14 5.277c0-1.39 1.844-2.598 3.767-2.277 2.823.47 4.113 6.006 4 7-.08.703-1.725 1.722-3.656 1-1.261-.472-1.855-1.45-2.239-2.5\" />","cloud-rain":"<path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\" /><path d=\"M16 14v6\" /><path d=\"M8 14v6\" /><path d=\"M12 16v6\" />","waves":"<path d=\"M2 12q2.5 2 5 0t5 0 5 0 5 0\" /><path d=\"M2 19q2.5 2 5 0t5 0 5 0 5 0\" /><path d=\"M2 5q2.5 2 5 0t5 0 5 0 5 0\" />","maximize":"<path d=\"M8 3H5a2 2 0 0 0-2 2v3\" /><path d=\"M21 8V5a2 2 0 0 0-2-2h-3\" /><path d=\"M3 16v3a2 2 0 0 0 2 2h3\" /><path d=\"M16 21h3a2 2 0 0 0 2-2v-3\" />","minimize":"<path d=\"M8 3v3a2 2 0 0 1-2 2H3\" /><path d=\"M21 8h-3a2 2 0 0 1-2-2V3\" /><path d=\"M3 16h3a2 2 0 0 1 2 2v3\" /><path d=\"M16 21v-3a2 2 0 0 1 2-2h3\" />","square":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" />","skip-forward":"<path d=\"M21 4v16\" /><path d=\"M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z\" />","volume-2":"<path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\" /><path d=\"M16 9a5 5 0 0 1 0 6\" /><path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\" />","volume-x":"<path d=\"M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z\" /><path d=\"m16.5 14.5 5-5\" /><path d=\"m16.5 9.5 5 5\" />","heading":"<path d=\"M18 20V4\" /><path d=\"M6 12h12\" /><path d=\"M6 20V4\" />","bold":"<path d=\"M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8\" />","italic":"<line x1=\"19\" x2=\"10\" y1=\"4\" y2=\"4\" /><line x1=\"14\" x2=\"5\" y1=\"20\" y2=\"20\" /><line x1=\"15\" x2=\"9\" y1=\"4\" y2=\"20\" />","list":"<path d=\"M3 5h.01\" /><path d=\"M3 12h.01\" /><path d=\"M3 19h.01\" /><path d=\"M8 5h13\" /><path d=\"M8 12h13\" /><path d=\"M8 19h13\" />","hourglass":"<path d=\"M5 22h14\" /><path d=\"M5 2h14\" /><path d=\"M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22\" /><path d=\"M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2\" />","list-filter":"<path d=\"M2 5h20\" /><path d=\"M6 12h12\" /><path d=\"M9 19h6\" />","tags":"<path d=\"M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1z\" /><path d=\"M2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193\" /><circle cx=\"10.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\" />","bell-off":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /><path d=\"M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742\" /><path d=\"m2 2 20 20\" /><path d=\"M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05\" />","chart-line":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\" /><path d=\"m19 9-5 5-4-4-3 3\" />","chart-pie":"<path d=\"M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z\" /><path d=\"M21.21 15.89A10 10 0 1 1 8 2.83\" />","scale":"<path d=\"M12 3v18\" /><path d=\"m19 8 3 8a5 5 0 0 1-6 0zV7\" /><path d=\"M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1\" /><path d=\"m5 8 3 8a5 5 0 0 1-6 0zV7\" /><path d=\"M7 21h10\" />","list-checks":"<path d=\"M13 5h8\" /><path d=\"M13 12h8\" /><path d=\"M13 19h8\" /><path d=\"m3 17 2 2 4-4\" /><path d=\"m3 7 2 2 4-4\" />","columns-2":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /><path d=\"M12 3v18\" />","calendar-check":"<path d=\"M8 2v3\" /><path d=\"M16 2v3\" /><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /><path d=\"M3 9h18\" /><path d=\"m9 15 2 2 4-4\" />","arrow-up-down":"<path d=\"m21 16-4 4-4-4\" /><path d=\"M17 20V4\" /><path d=\"m3 8 4-4 4 4\" /><path d=\"M7 4v16\" />","printer":"<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\" /><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\" /><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\" />"};
+  const PATHS = {"house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\" /><path d=\"M12 2v2\" /><path d=\"M12 20v2\" /><path d=\"m4.93 4.93 1.41 1.41\" /><path d=\"m17.66 17.66 1.41 1.41\" /><path d=\"M2 12h2\" /><path d=\"M20 12h2\" /><path d=\"m6.34 17.66-1.41 1.41\" /><path d=\"m19.07 4.93-1.41 1.41\" />","calendar-days":"<path d=\"M8 2v3\" /><path d=\"M16 2v3\" /><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /><path d=\"M3 9h18\" /><path d=\"M8 13h.01\" /><path d=\"M12 13h.01\" /><path d=\"M16 13h.01\" /><path d=\"M8 17h.01\" /><path d=\"M12 17h.01\" /><path d=\"M16 17h.01\" />","calendar-range":"<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /><path d=\"M16 2v3\" /><path d=\"M3 9h18\" /><path d=\"M8 2v3\" /><path d=\"M17 13h-6\" /><path d=\"M13 17H7\" /><path d=\"M7 13h.01\" /><path d=\"M17 17h.01\" />","calendar-clock":"<path d=\"M16 2v3\" /><path d=\"M17 15.5v1.7l1 .625\" /><path d=\"M21 8.936V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.935\" /><path d=\"M3 9h9.873\" /><path d=\"M8 2v3\" /><circle cx=\"17\" cy=\"17\" r=\"5\" />","calendar-plus":"<path d=\"M16 18h6\" /><path d=\"M16 2v3\" /><path d=\"M19 15v6\" /><path d=\"M21 11.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8.3\" /><path d=\"M3 9h18\" /><path d=\"M8 2v3\" />","calendar":"<path d=\"M8 2v3\" /><path d=\"M16 2v3\" /><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /><path d=\"M3 9h18\" />","target":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><circle cx=\"12\" cy=\"12\" r=\"6\" /><circle cx=\"12\" cy=\"12\" r=\"2\" />","repeat":"<path d=\"m17 2 4 4-4 4\" /><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\" /><path d=\"m7 22-4-4 4-4\" /><path d=\"M21 13v1a4 4 0 0 1-4 4H3\" />","heart-pulse":"<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\" /><path d=\"M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\" />","folder-kanban":"<path d=\"M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2\" /><path d=\"M8 10v4\" /><path d=\"M12 10v2\" /><path d=\"M16 10v6\" />","graduation-cap":"<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\" /><path d=\"M22 10v6\" /><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\" />","fish":"<path d=\"M6.5 12c.94-3.46 4.94-6 8.5-6s6.06 2.54 7 6c-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6\" /><path d=\"M18 12v.5\" /><path d=\"M16 17.93a9.77 9.77 0 0 1 0-11.86\" /><path d=\"M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33\" /><path d=\"M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4\" /><path d=\"m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98\" />","wallet":"<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\" /><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\" />","notebook-pen":"<path d=\"M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4\" /><path d=\"M2 6h4\" /><path d=\"M2 10h4\" /><path d=\"M2 14h4\" /><path d=\"M2 18h4\" /><path d=\"M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\" />","timer":"<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\" /><line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\" /><circle cx=\"12\" cy=\"14\" r=\"8\" />","chart-column":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\" /><path d=\"M18 17V9\" /><path d=\"M13 17V5\" /><path d=\"M8 17v-3\" />","clipboard-check":"<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\" /><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\" /><path d=\"m9 14 2 2 4-4\" />","settings":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /><circle cx=\"12\" cy=\"12\" r=\"3\" />","trash-2":"<path d=\"M10 11v6\" /><path d=\"M14 11v6\" /><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" /><path d=\"M3 6h18\" /><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" />","plus":"<path d=\"M5 12h14\" /><path d=\"M12 5v14\" />","minus":"<path d=\"M5 12h14\" />","search":"<path d=\"m21 21-4.34-4.34\" /><circle cx=\"11\" cy=\"11\" r=\"8\" />","check":"<path d=\"M20 6 9 17l-5-5\" />","x":"<path d=\"M18 6 6 18\" /><path d=\"m6 6 12 12\" />","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /><path d=\"m15 5 4 4\" />","undo-2":"<path d=\"M9 14 4 9l5-5\" /><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11\" />","chevron-left":"<path d=\"m15 18-6-6 6-6\" />","chevron-right":"<path d=\"m9 18 6-6-6-6\" />","chevron-down":"<path d=\"m6 9 6 6 6-6\" />","chevron-up":"<path d=\"m18 15-6-6-6 6\" />","ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\" /><circle cx=\"19\" cy=\"12\" r=\"1\" /><circle cx=\"5\" cy=\"12\" r=\"1\" />","grip-vertical":"<circle cx=\"9\" cy=\"12\" r=\"1\" /><circle cx=\"9\" cy=\"5\" r=\"1\" /><circle cx=\"9\" cy=\"19\" r=\"1\" /><circle cx=\"15\" cy=\"12\" r=\"1\" /><circle cx=\"15\" cy=\"5\" r=\"1\" /><circle cx=\"15\" cy=\"19\" r=\"1\" />","eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\" /><circle cx=\"12\" cy=\"12\" r=\"3\" />","eye-off":"<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49\" /><path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\" /><path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\" /><path d=\"m2 2 20 20\" />","pause":"<rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\" /><rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\" />","play":"<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\" />","download":"<path d=\"M12 15V3\" /><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /><path d=\"m7 10 5 5 5-5\" />","upload":"<path d=\"M12 3v12\" /><path d=\"m17 8-5-5-5 5\" /><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" />","lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /><path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />","arrow-up":"<path d=\"m5 12 7-7 7 7\" /><path d=\"M12 19V5\" />","arrow-down":"<path d=\"M12 5v14\" /><path d=\"m19 12-7 7-7-7\" />","arrow-right":"<path d=\"M5 12h14\" /><path d=\"m12 5 7 7-7 7\" />","arrow-left-right":"<path d=\"M8 3 4 7l4 4\" /><path d=\"M4 7h16\" /><path d=\"m16 21 4-4-4-4\" /><path d=\"M20 17H4\" />","flag":"<path d=\"M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528\" />","clock":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 6v6l4 2\" />","tag":"<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\" /><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />","info":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 16v-4\" /><path d=\"M12 8h.01\" />","triangle-alert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /><path d=\"M12 9v4\" /><path d=\"M12 17h.01\" />","hard-drive":"<path d=\"M10 16h.01\" /><path d=\"M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\" /><path d=\"M21.946 12.013H2.054\" /><path d=\"M6 16h.01\" />","panel-left-close":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /><path d=\"M9 3v18\" /><path d=\"m16 15-3-3 3-3\" />","panel-left-open":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /><path d=\"M9 3v18\" /><path d=\"m14 9 3 3-3 3\" />","droplet":"<path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7\" />","moon":"<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\" />","bed":"<path d=\"M2 4v16\" /><path d=\"M2 8h18a2 2 0 0 1 2 2v10\" /><path d=\"M2 17h20\" /><path d=\"M6 8v9\" />","smile":"<path d=\"M15 10V9\" /><path d=\"M16.472 15a6 6 0 0 1-8.943 0\" /><path d=\"M9 10V9\" /><circle cx=\"12\" cy=\"12\" r=\"10\" />","frown":"<path d=\"M15 10V9\" /><path d=\"M9 10V9\" /><path d=\"M9 16a5 5 0 0 1 6 0\" /><circle cx=\"12\" cy=\"12\" r=\"10\" />","meh":"<path d=\"M15 10V9\" /><path d=\"M8 16h8\" /><path d=\"M9 10V9\" /><circle cx=\"12\" cy=\"12\" r=\"10\" />","laugh":"<path d=\"M15 10V9\" /><path d=\"M7.084 14.302a5.12 5.12 0 0 0 9.833 0 .24.24 0 0 0-.235-.302H7.32a.24.24 0 0 0-.235.302\" /><path d=\"M9 10V9\" /><circle cx=\"12\" cy=\"12\" r=\"10\" />","angry":"<path d=\"M15 12v-1.584\" /><path d=\"M17 10a5 5 0 0 0-3 1\" /><path d=\"M7 10a5 5 0 0 1 3 1\" /><path d=\"M9 12v-1.584\" /><path d=\"M9 17a5 5 0 0 1 6.001 0\" /><circle cx=\"12\" cy=\"12\" r=\"10\" />","dumbbell":"<path d=\"M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z\" /><path d=\"m2.5 21.5 1.4-1.4\" /><path d=\"m20.1 3.9 1.4-1.4\" /><path d=\"M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z\" /><path d=\"m9.6 14.4 4.8-4.8\" />","book-open":"<path d=\"M12 5v16\" /><path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\" />","languages":"<path d=\"m5 8 6 6\" /><path d=\"m4 14 6-6 2-3\" /><path d=\"M2 5h12\" /><path d=\"M7 2h1\" /><path d=\"m22 22-5-10-5 10\" /><path d=\"M14 18h6\" />","user":"<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\" /><circle cx=\"12\" cy=\"7\" r=\"4\" />","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /><path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /><circle cx=\"9\" cy=\"7\" r=\"4\" />","sticky-note":"<path d=\"M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z\" /><path d=\"M15 3v5a1 1 0 0 0 1 1h5\" />","list-todo":"<path d=\"M13 5h8\" /><path d=\"M13 12h8\" /><path d=\"M13 19h8\" /><path d=\"m3 17 2 2 4-4\" /><rect x=\"3\" y=\"4\" width=\"6\" height=\"6\" rx=\"1\" />","palette":"<path d=\"M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z\" /><circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\" /><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\" /><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\" /><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /><path d=\"m9 12 2 2 4-4\" />","quote":"<path d=\"M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z\" /><path d=\"M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z\" />","flame":"<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\" />","bus":"<path d=\"M8 6v6\" /><path d=\"M15 6v6\" /><path d=\"M2 12h19.6\" /><path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2s-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\" /><circle cx=\"7\" cy=\"18\" r=\"2\" /><path d=\"M9 18h5\" /><circle cx=\"16\" cy=\"18\" r=\"2\" />","briefcase":"<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\" /><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\" />","inbox":"<polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\" /><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11\" />","phone-off":"<path d=\"M10.1 13.9a14 14 0 0 0 3.732 2.668 1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2 18 18 0 0 1-12.728-5.272\" /><path d=\"M22 2 2 22\" /><path d=\"M4.76 13.582A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 .244.473\" />","utensils":"<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" /><path d=\"M7 2v20\" /><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7\" />","mic":"<path d=\"M12 19v3\" /><path d=\"M19 10v2a7 7 0 0 1-14 0v-2\" /><rect x=\"9\" y=\"2\" width=\"6\" height=\"13\" rx=\"3\" />","file-up":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /><path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /><path d=\"M12 12v6\" /><path d=\"m15 15-3-3-3 3\" />","sliders-horizontal":"<path d=\"M10 5H3\" /><path d=\"M12 19H3\" /><path d=\"M14 3v4\" /><path d=\"M16 17v4\" /><path d=\"M21 12h-9\" /><path d=\"M21 19h-5\" /><path d=\"M21 5h-7\" /><path d=\"M8 10v4\" /><path d=\"M8 12H3\" />","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /><path d=\"M3 3v5h5\" />","star":"<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z\" />","compass":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z\" />","layout-grid":"<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\" />","bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />","image":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /><circle cx=\"9\" cy=\"9\" r=\"2\" /><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />","trophy":"<path d=\"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2\" /><path d=\"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2\" /><path d=\"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3\" /><path d=\"M4 22h16\" /><path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\" /><path d=\"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3\" />","archive":"<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\" /><path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\" /><path d=\"M10 12h4\" />","archive-restore":"<path d=\"M12 13v8\" /><path d=\"M20 8v11a2 2 0 0 1-2 2h-2\" /><path d=\"M4 8v11a2 2 0 0 0 2 2h2\" /><path d=\"m9 16 3-3 3 3\" /><rect x=\"2\" y=\"3\" width=\"20\" height=\"5\" rx=\"1\" />","mail":"<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\" /><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\" />","milestone":"<path d=\"M12 13v8\" /><path d=\"M12 3v3\" /><path d=\"M18.172 6a2 2 0 0 1 1.414.586l2.06 2.06a1.207 1.207 0 0 1 0 1.708l-2.06 2.06a2 2 0 0 1-1.414.586H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z\" />","lock-open":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /><path d=\"M7 11V7a5 5 0 0 1 9.9-1\" />","keyboard":"<path d=\"M10 8h.01\" /><path d=\"M12 12h.01\" /><path d=\"M14 8h.01\" /><path d=\"M16 12h.01\" /><path d=\"M18 8h.01\" /><path d=\"M6 8h.01\" /><path d=\"M7 16h10\" /><path d=\"M8 12h.01\" /><rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\" />","type":"<path d=\"M12 4v16\" /><path d=\"M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2\" /><path d=\"M9 20h6\" />","feather":"<path d=\"M14.086 18.412A2 2 0 0 1 12.67 19H5v-7.672a2 2 0 0 1 .586-1.414L11.75 3.75a6 6 0 1 1 8.49 8.49z\" /><path d=\"M16 8 2 22\" /><path d=\"M17.488 15H9\" />","copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />","layers":"<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\" /><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\" /><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\" />","heart":"<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\" />","columns-3":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /><path d=\"M9 3v18\" /><path d=\"M15 3v18\" />","sunset":"<path d=\"M12 9V3\" /><path d=\"m15 6-3 3-3-3\" /><path d=\"M16 17a4 4 0 0 0-8 0\" /><path d=\"m19.07 9.93-1.41 1.41\" /><path d=\"M2 17h2\" /><path d=\"M20 17h2\" /><path d=\"M22 21H2\" /><path d=\"m4.93 9.93 1.41 1.41\" />","crosshair":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><line x1=\"22\" x2=\"18\" y1=\"12\" y2=\"12\" /><line x1=\"6\" x2=\"2\" y1=\"12\" y2=\"12\" /><line x1=\"12\" x2=\"12\" y1=\"6\" y2=\"2\" /><line x1=\"12\" x2=\"12\" y1=\"22\" y2=\"18\" />","coffee":"<path d=\"M10 2v2\" /><path d=\"M14 2v2\" /><path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\" /><path d=\"M6 2v2\" />","annoyed":"<path d=\"M14 10h2\" /><path d=\"M8 10h2\" /><path d=\"M8 16h8\" /><circle cx=\"12\" cy=\"12\" r=\"10\" />","thermometer":"<path d=\"M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0\" />","flask-conical":"<path d=\"M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2\" /><path d=\"M6.453 15h11.094\" /><path d=\"M8.5 2h7\" />","filter":"<path d=\"M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z\" />","wind":"<path d=\"M12.8 19.6A2 2 0 1 0 14 16H2\" /><path d=\"M17.5 8a2.5 2.5 0 1 1 2 4H2\" /><path d=\"M9.8 4.4A2 2 0 1 1 11 8H2\" />","brush-cleaning":"<path d=\"m16 22-1-4\" /><path d=\"M19 14a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2h-3a1 1 0 0 1-1-1V4a2 2 0 0 0-4 0v5a1 1 0 0 1-1 1H6a2 2 0 0 0-2 2v1a1 1 0 0 0 1 1\" /><path d=\"M19 14H5l-1.973 6.767A1 1 0 0 0 4 22h16a1 1 0 0 0 .973-1.233z\" /><path d=\"m8 22 1-4\" />","brush":"<path d=\"m11 10 3 3\" /><path d=\"M6.5 21A3.5 3.5 0 1 0 3 17.5a2.62 2.62 0 0 1-.708 1.792A1 1 0 0 0 3 21z\" /><path d=\"M9.969 17.031 21.378 5.624a1 1 0 0 0-3.002-3.002L6.967 14.031\" />","history":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /><path d=\"M3 3v5h5\" /><path d=\"M12 7v5l4 2\" />","ruler":"<path d=\"M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z\" /><path d=\"m14.5 12.5 2-2\" /><path d=\"m11.5 9.5 2-2\" /><path d=\"m8.5 6.5 2-2\" /><path d=\"m17.5 15.5 2-2\" />","refresh-cw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /><path d=\"M21 3v5h-5\" /><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /><path d=\"M8 16H3v5\" />","lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\" /><path d=\"M9 18h6\" /><path d=\"M10 22h4\" />","zap":"<path d=\"M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z\" />","grid-3x3":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /><path d=\"M3 9h18\" /><path d=\"M3 15h18\" /><path d=\"M9 3v18\" /><path d=\"M15 3v18\" />","trending-up":"<path d=\"M16 7h6v6\" /><path d=\"m22 7-8.5 8.5-5-5L2 17\" />","trending-down":"<path d=\"M16 17h6v-6\" /><path d=\"m22 17-8.5-8.5-5 5L2 7\" />","table-2":"<path d=\"M3 9h18\" /><path d=\"M9 3v18\" /><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" />","leaf":"<path d=\"M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20\" /><path d=\"M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13\" />","wheat":"<path d=\"M2 22 16 8\" /><path d=\"M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94\" /><path d=\"M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94\" /><path d=\"M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94\" /><path d=\"M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4\" /><path d=\"M11.47 17.47 13 19l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L5 19l1.53-1.53a3.5 3.5 0 0 1 4.94 0\" /><path d=\"M15.47 13.47 17 15l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L9 15l1.53-1.53a3.5 3.5 0 0 1 4.94 0\" /><path d=\"M19.47 9.47 21 11l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L13 11l1.53-1.53a3.5 3.5 0 0 1 4.94 0\" />","camera":"<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\" /><circle cx=\"12\" cy=\"13\" r=\"3\" />","medal":"<path d=\"M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15\" /><path d=\"M11 12 5.12 2.2\" /><path d=\"m13 12 5.88-9.8\" /><path d=\"M8 7h8\" /><circle cx=\"12\" cy=\"17\" r=\"5\" /><path d=\"M12 18v-2h-.5\" />","link":"<path d=\"m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13\" /><path d=\"m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11\" /><path d=\"m9 15 6-6\" />","receipt":"<path d=\"M12 17V7\" /><path d=\"M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8\" /><path d=\"M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z\" />","piggy-bank":"<path d=\"M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z\" /><path d=\"M16 10h.01\" /><path d=\"M2 8v1a2 2 0 0 0 2 2h1\" />","banknote":"<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\" /><circle cx=\"12\" cy=\"12\" r=\"2\" /><path d=\"M6 12h.01M18 12h.01\" />","credit-card":"<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\" /><line x1=\"2\" x2=\"22\" y1=\"10\" y2=\"10\" /><path d=\"M6 14h2\" />","file-text":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /><path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /><path d=\"M10 9H8\" /><path d=\"M16 13H8\" /><path d=\"M16 17H8\" />","award":"<path d=\"m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526\" /><circle cx=\"12\" cy=\"8\" r=\"6\" />","bookmark":"<path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\" />","key-round":"<path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\" /><circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />","shopping-cart":"<path d=\"m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18\" /><path d=\"M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25\" /><circle cx=\"18\" cy=\"20\" r=\"2\" /><circle cx=\"8\" cy=\"20\" r=\"2\" />","gift":"<path d=\"M12 7v14\" /><path d=\"M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\" /><path d=\"M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5\" /><rect x=\"3\" y=\"7\" width=\"18\" height=\"4\" rx=\"1\" />","shirt":"<path d=\"M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23\" />","plug":"<path d=\"M12 22v-5\" /><path d=\"M15 8V2\" /><path d=\"M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z\" /><path d=\"M9 8V2\" />","stethoscope":"<path d=\"M11 2v2\" /><path d=\"M5 2v2\" /><path d=\"M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1\" /><path d=\"M8 15a6 6 0 0 0 12 0v-3\" /><circle cx=\"20\" cy=\"10\" r=\"2\" />","gamepad-2":"<line x1=\"6\" x2=\"10\" y1=\"11\" y2=\"11\" /><line x1=\"8\" x2=\"8\" y1=\"9\" y2=\"13\" /><line x1=\"15\" x2=\"15.01\" y1=\"12\" y2=\"12\" /><line x1=\"18\" x2=\"18.01\" y1=\"10\" y2=\"10\" /><path d=\"M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5\" />","circle-dollar-sign":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8\" /><path d=\"M12 18V6\" />","hand-coins":"<path d=\"M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17\" /><path d=\"m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9\" /><path d=\"m2 16 6 6\" /><circle cx=\"16\" cy=\"9\" r=\"2.9\" /><circle cx=\"6\" cy=\"5\" r=\"3\" />","landmark":"<path d=\"M10 18v-7\" /><path d=\"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z\" /><path d=\"M14 18v-7\" /><path d=\"M18 18v-7\" /><path d=\"M3 22h18\" /><path d=\"M6 18v-7\" />","library":"<path d=\"m16 6 4 14\" /><path d=\"M12 6v14\" /><path d=\"M8 8v12\" /><path d=\"M4 4v16\" />","plane":"<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2\" />","car":"<path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\" /><circle cx=\"7\" cy=\"17\" r=\"2\" /><path d=\"M9 17h6\" /><circle cx=\"17\" cy=\"17\" r=\"2\" />","baby":"<path d=\"M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5\" /><path d=\"M15 12h.01\" /><path d=\"M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1\" /><path d=\"M9 12h.01\" />","dog":"<path d=\"M11.25 16.25h1.5L12 17z\" /><path d=\"M16 14v.5\" /><path d=\"M4.42 11.247A13.2 13.2 0 0 0 4 14.556C4 18.728 7.582 21 12 21s8-2.272 8-6.444a11.7 11.7 0 0 0-.493-3.309\" /><path d=\"M8 14v.5\" /><path d=\"M8.5 8.5c-.384 1.05-1.083 2.028-2.344 2.5-1.931.722-3.576-.297-3.656-1-.113-.994 1.177-6.53 4-7 1.923-.321 3.651.845 3.651 2.235A7.5 7.5 0 0 1 14 5.277c0-1.39 1.844-2.598 3.767-2.277 2.823.47 4.113 6.006 4 7-.08.703-1.725 1.722-3.656 1-1.261-.472-1.855-1.45-2.239-2.5\" />","cloud-rain":"<path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\" /><path d=\"M16 14v6\" /><path d=\"M8 14v6\" /><path d=\"M12 16v6\" />","waves":"<path d=\"M2 12q2.5 2 5 0t5 0 5 0 5 0\" /><path d=\"M2 19q2.5 2 5 0t5 0 5 0 5 0\" /><path d=\"M2 5q2.5 2 5 0t5 0 5 0 5 0\" />","maximize":"<path d=\"M8 3H5a2 2 0 0 0-2 2v3\" /><path d=\"M21 8V5a2 2 0 0 0-2-2h-3\" /><path d=\"M3 16v3a2 2 0 0 0 2 2h3\" /><path d=\"M16 21h3a2 2 0 0 0 2-2v-3\" />","minimize":"<path d=\"M8 3v3a2 2 0 0 1-2 2H3\" /><path d=\"M21 8h-3a2 2 0 0 1-2-2V3\" /><path d=\"M3 16h3a2 2 0 0 1 2 2v3\" /><path d=\"M16 21v-3a2 2 0 0 1 2-2h3\" />","square":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" />","skip-forward":"<path d=\"M21 4v16\" /><path d=\"M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z\" />","volume-2":"<path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\" /><path d=\"M16 9a5 5 0 0 1 0 6\" /><path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\" />","volume-x":"<path d=\"M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z\" /><path d=\"m16.5 14.5 5-5\" /><path d=\"m16.5 9.5 5 5\" />","heading":"<path d=\"M18 20V4\" /><path d=\"M6 12h12\" /><path d=\"M6 20V4\" />","bold":"<path d=\"M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8\" />","italic":"<line x1=\"19\" x2=\"10\" y1=\"4\" y2=\"4\" /><line x1=\"14\" x2=\"5\" y1=\"20\" y2=\"20\" /><line x1=\"15\" x2=\"9\" y1=\"4\" y2=\"20\" />","list":"<path d=\"M3 5h.01\" /><path d=\"M3 12h.01\" /><path d=\"M3 19h.01\" /><path d=\"M8 5h13\" /><path d=\"M8 12h13\" /><path d=\"M8 19h13\" />","hourglass":"<path d=\"M5 22h14\" /><path d=\"M5 2h14\" /><path d=\"M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22\" /><path d=\"M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2\" />","list-filter":"<path d=\"M2 5h20\" /><path d=\"M6 12h12\" /><path d=\"M9 19h6\" />","tags":"<path d=\"M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1z\" /><path d=\"M2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193\" /><circle cx=\"10.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\" />","bell-off":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /><path d=\"M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742\" /><path d=\"m2 2 20 20\" /><path d=\"M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05\" />","chart-line":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\" /><path d=\"m19 9-5 5-4-4-3 3\" />","chart-pie":"<path d=\"M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z\" /><path d=\"M21.21 15.89A10 10 0 1 1 8 2.83\" />","scale":"<path d=\"M12 3v18\" /><path d=\"m19 8 3 8a5 5 0 0 1-6 0zV7\" /><path d=\"M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1\" /><path d=\"m5 8 3 8a5 5 0 0 1-6 0zV7\" /><path d=\"M7 21h10\" />","list-checks":"<path d=\"M13 5h8\" /><path d=\"M13 12h8\" /><path d=\"M13 19h8\" /><path d=\"m3 17 2 2 4-4\" /><path d=\"m3 7 2 2 4-4\" />","columns-2":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /><path d=\"M12 3v18\" />","calendar-check":"<path d=\"M8 2v3\" /><path d=\"M16 2v3\" /><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /><path d=\"M3 9h18\" /><path d=\"m9 15 2 2 4-4\" />","arrow-up-down":"<path d=\"m21 16-4 4-4-4\" /><path d=\"M17 20V4\" /><path d=\"m3 8 4-4 4 4\" /><path d=\"M7 4v16\" />","printer":"<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\" /><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\" /><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\" />","circle-question-mark":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5\" /><path d=\"M12 17h.01\" />","tablet-smartphone":"<path d=\"M5 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2h-4.4\" /><path d=\"M7 18h.01\" /><rect x=\"3\" y=\"8\" width=\"8\" height=\"14\" rx=\"2\" />"};
   const NS = 'http://www.w3.org/2000/svg';
   ML.icon = function icon(name, opts = {}) {
     const size = opts.size || 18;
@@ -9280,11 +9394,30 @@ button.review-tile:hover {
     request.onblocked = () => reject(new Error(ML.L('Cierra las otras pestañas de la app y vuelve a intentarlo.', 'Close the other tabs of the app and try again.')));
   });
 
+  const isMap = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+  const isNames = (v) => Array.isArray(v) && v.every((x) => typeof x === 'string');
+  const isFlag = (v) => typeof v === 'boolean';
+  const between = (min, max) => (v) => Number.isFinite(v) && v >= min && v <= max;
+  const PREF_RULES = {
+    theme: (v) => typeof v === 'string',
+    accent: (v) => v === null || /^#[0-9a-f]{6}$/i.test(v),
+    textScale: between(80, 150),
+    layout: (v) => isMap(v) && Object.values(v).every(isNames),
+    layoutNarrow: isNames,
+    hiddenWidgets: isNames,
+    lockMinutes: between(0, 1440),
+    backupEvery: between(0, 366),
+    focus: isMap,
+    reduceMotion: isFlag, pondOff: isFlag, pondPaused: isFlag, monthRoutine: isFlag, copiesOff: isFlag,
+  };
+  /** Deja fuera las preferencias que no se entienden y vale lo de siempre: con una letra de 1 % ya no se podría ni entrar a Ajustes. */
+  const soundPrefs = (all) => (isMap(all) ? Object.fromEntries(Object.entries(all).filter(([k, v]) => !PREF_RULES[k] || PREF_RULES[k](v))) : {});
+
   const prefs = {
     blocked: false, // el navegador no deja guardar ni las preferencias
     read() {
       try {
-        return JSON.parse(root.localStorage.getItem(PREFS_KEY) || '{}') || {};
+        return soundPrefs(JSON.parse(root.localStorage.getItem(PREFS_KEY) || '{}'));
       } catch {
         return {};
       }
@@ -9300,7 +9433,7 @@ button.review-tile:hover {
     },
   };
 
-  ML.storage = { open, memoryAdapter, salvage, destroy, prefs, DB_NAME, PREFS_KEY };
+  ML.storage = { open, memoryAdapter, salvage, destroy, prefs, soundPrefs, DB_NAME, PREFS_KEY };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /*
@@ -9842,6 +9975,13 @@ button.review-tile:hover {
     const setActual = (task, date, actualMin) =>
       (task.repeat ? logTask(task, date, { actualMin }) : store.update(task.id, { actualMin }));
 
+    /** Próximo día en que toca algo que se repite, desde "from"; null si ya terminó. */
+    function nextDate(item, from = today()) {
+      const start = item.date > from ? item.date : from;
+      const last = item.repeat.until || '9999-12-31';
+      for (let i = 0, date = start; i <= 366 * Math.max(1, item.repeat.interval || 1) && date <= last; i += 1, date = D.addDays(date, 1)) if (D.occursOn(item, date)) return date;
+      return null;
+    }
     const tasksOn = (date) => liveTasks().filter((t) => D.occursOn(t, date)).sort(taskOrder);
     const overdue = (date) => liveTasks().filter((t) => !t.repeat && !t.done && t.date && t.date < date).sort(by((t) => t.date));
     const unscheduled = () => liveTasks().filter((t) => !t.date && !t.done).sort(taskOrder);
@@ -10436,7 +10576,7 @@ button.review-tile:hover {
     const api = {
       cycleWeeks, actionsBetween, execution, goalsWhere, isRoutine, calendar, monthStats, reorder,
       profile, today, planYear, cycles, quotes,
-      taskDone, setTaskDone, tasksOn, overdue, unscheduled, priorities, makePriority, pendingOn,
+      taskDone, setTaskDone, nextDate, tasksOn, overdue, unscheduled, priorities, makePriority, pendingOn,
       subtasksOf, setSubtask, actualOf, setActual, logTask,
       eventsOn, changeOn, removeOn,
       dayHours, clockAt, blocksOn, overlaps, timeUse, freeSlot, dayRecord, saveDay, weekRecord, saveWeek,
@@ -10903,6 +11043,13 @@ button.review-tile:hover {
     /** who: undefined, todos; 'none', sin investigador; un id, los que dirige o en los que participa. */
     const projectsOf = (who) => projects().filter((p) => !who || (who === 'none' ? !person(p.personId) : p.personId === who || (p.people || []).includes(who)));
 
+    /** Los que están en marcha durante un lapso: ya empezados, sin pausa y sin terminar antes. */
+    const projectsDuring = (from, to) => projects().filter((p) => {
+      if (p.start && p.start > to) return false;
+      if (projectDone(p)) return Boolean(p.doneOn) && p.doneOn >= from;
+      return stateOf(p).id !== 'idea' && stateOf(p).role !== 'rest';
+    });
+
     const projectTasks = (project) => alive('task').filter((t) => t.projectId === project.id)
       .sort(by((t) => `${t.done ? 1 : 0}|${t.date || t.due || '9999'}|${t.priority || 3}|${t.createdAt}`));
     const currentStage = (project) => (project.stages || []).find((s) => !s.done) || null;
@@ -11030,7 +11177,7 @@ button.review-tile:hover {
     }
 
     return {
-      projectStates, stateOf, projectDone, saveStates, people, person, projects, projectsOf, projectTasks, currentStage, projectProgress,
+      projectStates, stateOf, projectDone, saveStates, people, person, projects, projectsOf, projectsDuring, projectTasks, currentStage, projectProgress,
       setStep, stepDone, spreadStages, moveProject, projectTemplates, stagesFrom, timeEntries, projectTime, logTime, changeSession, dropSession, restoreSession, projectDates, projectSpan,
     };
   });
@@ -11077,11 +11224,31 @@ button.review-tile:hover {
 
   const isSealed = (data) => Boolean(data) && data.format === SEALED;
 
-  const LISTS = ['tags', 'subtasks', 'exdates', 'stages', 'milestones', 'sets', 'people', 'sizes', 'factors', 'blocks', 'priorities'];
+  /* Qué forma lleva cada campo, en todos los tipos de registro. Lo que no está aquí no rompe ninguna pantalla. */
+  const LISTS = new Set(['tags', 'subtasks', 'exdates', 'stages', 'milestones', 'sets', 'people', 'sizes', 'factors', 'blocks', 'priorities', 'goals', 'days', 'links', 'quotes']);
+  const TEXTS = new Set(['title', 'name', 'text', 'timeZone']);
+  const MOMENTS = new Set(['start', 'end', 'due', 'until', 'since', 'from', 'to', 'month', 'week', 'period', 'doneOn', 'bed', 'wake']); // un día, un mes o una hora
+  const MAPS = new Set(['repeat', 'filter', 'values', 'answers']);
+  const NUMBERS = new Set(['startedAt', 'endedAt']);
+  /* Y sin qué no dice nada. Lo borrado se guarda sin contenido y vale así. */
+  const NEEDS = { note: 'text', list: 'filter', review: 'from' };
+  for (const type of ['habitLog', 'water', 'sleep', 'mood', 'workout', 'careLog', 'pondTest', 'session', 'reading', 'tx', 'recurring', 'entry', 'event']) NEEDS[type] = 'date';
+  const isBlank = (v) => v === undefined || v === null;
+  const isMoment = (v) => typeof v === 'string' && (ML.dates.isValid(v) || /^\d{4}-(0[1-9]|1[0-2])$|^([01]\d|2[0-4]):[0-5]\d$/.test(v));
+  function isReadable(k, v) {
+    if (isBlank(v)) return true;
+    if (k === 'date') return ML.dates.isValid(v);
+    if (LISTS.has(k)) return Array.isArray(v);
+    if (TEXTS.has(k)) return typeof v === 'string';
+    if (MOMENTS.has(k)) return isMoment(v);
+    if (NUMBERS.has(k)) return Number.isFinite(v);
+    return !MAPS.has(k) || (typeof v === 'object' && !Array.isArray(v));
+  }
   /** ¿Es un registro que la app sabe leer? Una fecha imposible o una lista que no lo es rompería la pantalla donde sale. */
   const isSound = (r) => Boolean(r) && typeof r === 'object' && typeof r.id === 'string' && typeof r.type === 'string' && Number.isFinite(r.updatedAt)
-    && (r.date === undefined || r.date === null || ML.dates.isValid(r.date)) && LISTS.every((k) => r[k] === undefined || r[k] === null || Array.isArray(r[k]))
-    && (r.repeat === undefined || r.repeat === null || typeof r.repeat === 'object') && ['title', 'name', 'text'].every((k) => r[k] === undefined || r[k] === null || typeof r[k] === 'string');
+    && Object.entries(r).every(([k, v]) => isReadable(k, v)) && (!NEEDS[r.type] || !isBlank(r[NEEDS[r.type]]) || Boolean(r.deletedAt || r.purged));
+  /** El perfil no se deja fuera, porque sin él la app volvería a la bienvenida: se le quita solo lo que no se entiende. */
+  const mendProfile = (r) => (r?.type === 'profile' ? Object.fromEntries(Object.entries(r).filter(([k, v]) => isReadable(k, v))) : r);
 
   /** damaged: cuántos registros se dejan fuera por estar dañados. */
   function validate(data) {
@@ -11092,9 +11259,9 @@ button.review-tile:hover {
       fail('El respaldo viene de una versión más nueva de la app.', 'This backup comes from a newer app version.');
     }
     if (!Array.isArray(data.records)) fail('El respaldo está incompleto.', 'The backup is incomplete.');
-    const sound = data.records.filter(isSound);
+    const sound = data.records.map(mendProfile).filter(isSound);
     if (data.records.length && !sound.length) fail('Los registros del respaldo están dañados. No se cambió nada.', 'The records in the backup are damaged. Nothing was changed.');
-    return { records: migrate(sound.map((r) => clean(r)), data.schema || 1), prefs: clean(data.prefs || {}), exportedAt: data.exportedAt || null, damaged: data.records.length - sound.length };
+    return { records: migrate(sound.map((r) => clean(r)), data.schema || 1), prefs: ML.storage.soundPrefs(clean(data.prefs)), exportedAt: data.exportedAt || null, damaged: data.records.length - sound.length };
   }
 
   function summary(records) {
@@ -11282,7 +11449,8 @@ button.review-tile:hover {
   /** 123450 → "$1,234.50". round quita los centavos: para totales y gráficas. */
   ML.money = (cents, { currency = 'MXN', round = false, sign = false } = {}) => {
     const value = (round ? Math.round(cents / 100) : cents / 100) || 0;
-    const text = new Intl.NumberFormat(ML.i18n.lang === 'en' ? 'en-US' : 'es-MX', { style: 'currency', currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: round ? 0 : 2, maximumFractionDigits: round ? 0 : 2 }).format(Math.abs(value));
+    const code = ML.currencies.includes(currency) ? currency : 'MXN'; // con una clave inventada, el navegador se niega a escribir cantidades
+    const text = new Intl.NumberFormat(ML.i18n.lang === 'en' ? 'en-US' : 'es-MX', { style: 'currency', currency: code, currencyDisplay: 'narrowSymbol', minimumFractionDigits: round ? 0 : 2, maximumFractionDigits: round ? 0 : 2 }).format(Math.abs(value));
     return `${value < 0 ? '−' : sign && value > 0 ? '+' : ''}${text}`;
   };
   /** Lee "1,250.50", "1250,5" o "$ 900"; devuelve centavos o null. */
@@ -11803,7 +11971,8 @@ button.review-tile:hover {
           const when = x.days < -1 ? L(`venció hace ${-x.days} días`, `was due ${-x.days} days ago`) : x.days === -1 ? L('venció ayer', 'was due yesterday') : x.days === 0 ? L('vence hoy', 'is due today') : x.days === 1 ? L('vence mañana', 'is due tomorrow') : L(`vence el ${D.fmtDay(x.date)}`, `is due on ${D.fmtDay(x.date)}`);
           return {
             id: `due:${x.kind}:${x.id}:${x.date}`, icon: 'flag', weight: x.days <= 0 ? 100 : x.days <= 2 ? 95 : 62, item: x, title: `“${x.title}” ${when}`, unplanned: Boolean(task && !planned),
-            detail: !task ? L('Fecha límite cercana.', 'The deadline is close.') : planned ? L(`La tienes para ${dayName(task.date, now)}.`, `You have it planned ${dayName(task.date, now)}.`) : L('Todavía no tiene un día en tu agenda.', 'It has no day on your calendar yet.'),
+            detail: !task ? x.days >= 0 ? L('Fecha límite cercana.', 'The deadline is close.') : x.kind === 'event' ? L('Ya pasó su fecha límite.', 'Its deadline has passed.') : L('Cámbiale la fecha o márcalo como hecho.', 'Change its date or mark it as done.')
+              : planned ? L(`La tienes para ${dayName(task.date, now)}.`, `You have it planned ${dayName(task.date, now)}.`) : L('Todavía no tiene un día en tu agenda.', 'It has no day on your calendar yet.'),
           };
         });
       },
@@ -13838,6 +14007,16 @@ button.review-tile:hover {
     return h('section.widget', h('div.widget-head', icon ? ui.chip(icon) : null, h('h2', text), action || null), ...children);
   };
 
+  /** Avisa cuando la ventana cambia de medida o de modo. Al imprimir no: redibujar a media impresión deja fuera lo que ya no cupo en las hojas contadas. */
+  ui.watch = (queries, fn) => {
+    const run = () => { if (!root.matchMedia('print').matches) fn(); };
+    queries.forEach((query) => query.addEventListener('change', run));
+    return () => queries.forEach((query) => query.removeEventListener('change', run));
+  };
+
+  /** Columna lateral en dos partes: una debajo de otra si es angosta, lado a lado si ocupa todo el ancho (tablet vertical). */
+  ui.side = (first, second) => h('div.plan-col.side', h('div.plan-col', first), h('div.plan-col', second));
+
   ui.pager = ({ label, prevLabel, nextLabel, onPrev, onNext, key }) =>
     h('div.pager', ui.iconButton('chevron-left', prevLabel, onPrev, { key: `${key}-prev` }),
       h('span.pager-label', label),
@@ -14358,9 +14537,10 @@ button.review-tile:hover {
       if (!document.querySelector('.focus-stage')) ui.toast(title, { key: 'focus', timeout: 12000, actionLabel: L('Abrir', 'Open'), onAction: () => app.navigate('concentracion') });
     }
 
-    async function notify(title, body) {
-      if (!settings().notify || root.Notification?.permission !== 'granted') return;
-      const options = { body, icon: 'icon-192.png', tag: 'mylife-focus', lang: ML.i18n.lang };
+    const canNotify = () => Boolean(settings().notify && root.Notification?.permission === 'granted');
+    async function notify(title, body, tag = 'mylife-focus') {
+      if (!canNotify()) return;
+      const options = { body, icon: 'icon-192.png', tag, lang: ML.i18n.lang };
       try {
         const registration = await navigator.serviceWorker?.getRegistration();
         if (registration) await registration.showNotification(title, options);
@@ -14484,7 +14664,7 @@ button.review-tile:hover {
 
     return {
       get state() { return state; }, get last() { return last && store.get(last.id); },
-      start, pause, resume, extend, next, finish, setNote, settings, setSettings, allowNotices, phaseName, topic, text, resting, pill, paintPill, sound,
+      start, pause, resume, extend, next, finish, setNote, settings, setSettings, allowNotices, canNotify, notify, phaseName, topic, text, resting, pill, paintPill, sound,
       elapsed: () => (state ? clock.elapsed(state, Date.now()) : 0),
       share: () => (!state ? 0 : state.target ? ML.util.clamp(clock.elapsed(state, Date.now()) / state.target, 0, 1) : (clock.elapsed(state, Date.now()) % 3600000) / 3600000),
       onChange: changed.on, onTick: ticked.on,
@@ -14661,6 +14841,7 @@ button.review-tile:hover {
   const L = (...a) => ML.L(...a);
 
   const HABIT_ICONS = ['check', 'languages', 'dumbbell', 'book-open', 'mic', 'phone-off', 'utensils', 'droplet', 'moon', 'fish', 'notebook-pen', 'star'];
+  const GOAL_ICONS = ['', 'target', 'graduation-cap', 'languages', 'book-open', 'file-text', 'flask-conical', 'dumbbell', 'heart', 'fish', 'wallet', 'compass', 'trophy', 'star'];
   const COLOR_NAMES = {
     '#7b997f': ['Salvia', 'Sage'], '#7f9db0': ['Azul niebla', 'Mist blue'], '#c0805f': ['Terracota', 'Terracotta'], '#938bb0': ['Lavanda', 'Lavender'],
     '#a0a66c': ['Oliva', 'Olive'], '#c4a45f': ['Ocre', 'Ochre'], '#6fa29c': ['Verde agua', 'Teal'], '#b98ea2': ['Rosa viejo', 'Dusty rose'],
@@ -14672,7 +14853,8 @@ button.review-tile:hover {
     'phone-off': ['Sin teléfono', 'No phone'], utensils: ['Cubiertos', 'Cutlery'], droplet: ['Gota', 'Drop'], moon: ['Luna', 'Moon'], fish: ['Pez', 'Fish'],
     'notebook-pen': ['Cuaderno', 'Notebook'], star: ['Estrella', 'Star'], 'brush-cleaning': ['Cepillo', 'Brush'], filter: ['Filtro', 'Filter'], 'flask-conical': ['Matraz', 'Flask'],
     leaf: ['Hoja', 'Leaf'], lightbulb: ['Foco', 'Light bulb'], 'refresh-cw': ['Recambio', 'Change'], thermometer: ['Termómetro', 'Thermometer'], wheat: ['Espiga', 'Wheat'],
-    wind: ['Aire', 'Air'], zap: ['Rayo', 'Bolt'],
+    wind: ['Aire', 'Air'], zap: ['Rayo', 'Bolt'], '': ['Solo el color', 'Color only'], target: ['Diana', 'Target'], 'graduation-cap': ['Birrete', 'Graduation cap'],
+    'file-text': ['Documento', 'Document'], heart: ['Corazón', 'Heart'], wallet: ['Cartera', 'Wallet'], compass: ['Brújula', 'Compass'], trophy: ['Trofeo', 'Trophy'],
   };
 
   ML.createEditors = function createEditors({ store, domain }) {
@@ -14961,7 +15143,7 @@ button.review-tile:hover {
         const s = D.toMin(start.value);
         const e = D.toMin(end.value);
         let clashes = [];
-        if (date.value && s !== null && e !== null && e > s) {
+        if (!isPoint() && date.value && s !== null && e !== null && e > s) {
           clashes = domain.overlaps(date.value, s, e, id);
         }
         warning.hidden = !clashes.length;
@@ -14969,9 +15151,23 @@ button.review-tile:hover {
           ? `${L('Se cruza con', 'Overlaps with')}: ${clashes.map((c) => `${c.record.title} (${domain.clockAt(c.start)}–${domain.clockAt(c.end)})`).join(', ')}` : '';
       };
       [date, start, end].forEach((c) => c.addEventListener('input', checkClash));
-      checkClash();
 
       const reminder = item.kind === 'reminder';
+      const isPoint = () => kind.value === 'reminder' || kind.value === 'deadline'; // tienen hora, no duración
+      const startRow = ui.field(L('Inicia', 'Starts'), start);
+      const endRow = ui.field(L('Termina', 'Ends'), end);
+      const times = h('div.cols-3', ui.field(L('Día', 'Day'), date), startRow, endRow);
+      const alertNote = h('p.field-hint', L('Te avisa a esa hora si la app está abierta. Para que te avise con la app cerrada, lleva tu agenda al calendario del teléfono desde Ajustes.', 'It alerts you at that time if the app is open. To be alerted with the app closed, take your calendar to your phone’s calendar from Settings.'));
+      const paintKind = () => {
+        const point = isPoint();
+        times.className = point ? 'cols-2' : 'cols-3';
+        startRow.querySelector('.field-label').textContent = point ? L('Hora', 'Time') : L('Inicia', 'Starts');
+        endRow.hidden = point;
+        alertNote.hidden = kind.value !== 'reminder';
+        checkClash();
+      };
+      kind.addEventListener('change', paintKind);
+      paintKind();
       form({
         title: id ? (reminder ? L('Editar recordatorio', 'Edit reminder') : L('Editar evento', 'Edit event'))
           : reminder ? L('Nuevo recordatorio', 'New reminder')
@@ -14979,8 +15175,7 @@ button.review-tile:hover {
         star,
         fields: [
           ui.field(reminder ? L('Recordatorio', 'Reminder') : L('Evento', 'Event'), title),
-          h('div.cols-3', ui.field(L('Día', 'Day'), date), ui.field(L('Inicia', 'Starts'), start), ui.field(L('Termina', 'Ends'), end)),
-          warning,
+          times, alertNote, warning,
           item.repeat && id ? h('p.field-hint', day ? L('Se repite: al guardar eliges si cambia solo este día o también los demás.', 'It repeats: when you save, choose whether only this day changes or the others too.')
             : L('Los cambios se aplican a toda la serie.', 'Changes apply to the whole series.')) : null,
           ui.more(item.repeat || item.notes || item.tags?.length,
@@ -14991,9 +15186,9 @@ button.review-tile:hover {
         onSave: async (fail) => {
           if (!title.value.trim()) return fail(L('Ponle un nombre al evento.', 'Name the event.'), title);
           if (!date.value) return fail(L('Elige el día.', 'Pick a day.'), date);
-          if (start.value && end.value && end.value <= start.value) return fail(L('La hora final debe ser posterior a la inicial.', 'End time must be after start time.'), end);
+          if (!isPoint() && start.value && end.value && end.value <= start.value) return fail(L('La hora final debe ser posterior a la inicial.', 'End time must be after start time.'), end);
           const data = {
-            title: title.value.trim(), date: date.value, start: start.value || null, end: end.value || null,
+            title: title.value.trim(), date: date.value, start: start.value || null, end: (!isPoint() && end.value) || null,
             category: category.value || null, kind: kind.value, repeat: repeat.get(), notes: notes.value.trim(), tags: tags.get(),
           };
           if (!id) store.create('event', { ...data, favorite: star.get() });
@@ -15105,6 +15300,7 @@ button.review-tile:hover {
       const habitSelect = ui.select([['', L('Elige un hábito', 'Pick a habit')], ...domain.habits().map((x) => [x.id, x.name])], item.habitId || '');
       const parent = ui.select(goalOptions(id), item.parentId || '');
       const color = colorPicker(item.color);
+      const icon = ui.picker({ options: GOAL_ICONS, value: item.icon || '', label: L('Icono', 'Icon'), names: ML.iconNames, render: (i) => (i ? ML.icon(i) : ui.dot('currentColor')) });
       const notes = ui.textarea({ value: item.notes || '' });
       const tags = tagField(item.tags);
       const star = starField(item, id);
@@ -15145,7 +15341,7 @@ button.review-tile:hover {
             ui.field(L('Indicador de éxito', 'Success indicator'), indicator),
             h('div.cols-3', ui.field(L('Categoría', 'Category'), category), ui.field(L('Prioridad', 'Priority'), priority), ui.field(L('Estado', 'Status'), status)),
             ui.field(L('Inicia', 'Starts'), start),
-            ui.group('Color', color), tags.node,
+            ui.group('Color', color), ui.group(L('Icono', 'Icon'), icon), tags.node,
             ui.field(L('Notas', 'Notes'), notes)),
           children.length ? ui.group(L('Subobjetivos', 'Sub-goals'), h('ul.plain', children.map((c) => h('li', c.title)))) : null,
           related.length ? ui.group(L('Tareas relacionadas', 'Related tasks'), h('ul.plain', related.map((t) => h('li', { class: t.done ? 'is-done' : '' }, t.title)))) : null,
@@ -15163,7 +15359,7 @@ button.review-tile:hover {
             doneOn: status.value === 'logrado' ? item.doneOn || domain.today() : null, due: due.value || null, indicator: indicator.value.trim(), mode: mode.value,
             startValue: Number(startValue.value) || 0, targetValue: targetValue.value === '' ? null : Number(targetValue.value),
             currentValue: current === '' ? null : Number(current), habitId: habitSelect.value || null, projectId: mode.value === 'project' ? projectSelect.value : null, exercise: exercise.control.value.trim() || null,
-            parentId: parent.value || null, color: color.get(), notes: notes.value.trim(), tags: tags.get(),
+            parentId: parent.value || null, color: color.get(), icon: icon.get() || null, notes: notes.value.trim(), tags: tags.get(),
           };
           if (id) store.update(id, data);
           else {
@@ -16388,11 +16584,14 @@ button.review-tile:hover {
       }));
     }
 
+    /** El icono del objetivo con su color, o solo el color si no tiene. */
+    const mark = (item) => (item.icon ? h('span.goal-icon', { style: { '--dot': ML.tone(item.color) || 'var(--muted)' }, 'aria-hidden': 'true' }, ML.icon(item.icon, { size: 16 })) : ui.dot(ML.tone(item.color)));
+
     /** Objetivo con su avance; al tocarlo se edita. */
     function goal(item, now, { extra, prefix = 'goal', detail } = {}) {
       const value = domain.goalProgress(item, now);
       const button = h('button.goal', { type: 'button', onclick: () => editors.goal(item.id), dataset: { key: `${prefix}-${item.id}` } },
-        h('span.goal-head', ui.dot(ML.tone(item.color)), h('span.row-title', item.title),
+        h('span.goal-head', mark(item), h('span.row-title', item.title),
           detail ? h('span.meta', detail) : null,
           h('span.meta.figure.goal-pct', value === null ? L('Sin datos', 'No data') : `${Math.round(value * 100)} %`)),
         ui.meter(value, item.title));
@@ -19088,12 +19287,12 @@ button.review-tile:hover {
   }
 
   /** Barras horizontales con nombre y cifra. items: [{ name, share, text, color, before, note }] */
-  const bars = (items) => h('ul.hbars', items.map((x) => h('li.hbars-row',
+  const bars = (items) => h('div.hbars-box', h(`ul.hbars${items.some((x) => x.note !== undefined) ? '' : '.is-plain'}`, items.map((x) => h('li.hbars-row',
     h('span.hbars-name', x.color ? ML.ui.dot(x.color) : null, h('span', x.name)),
     h('span.hbars-tracks',
       h('span.hbars-track', h('span.hbars-fill', { style: { '--v': String(clamp(x.share || 0, 0, 1)) } })),
       x.before === undefined ? null : h('span.hbars-track.is-before', h('span.hbars-fill', { style: { '--v': String(clamp(x.before || 0, 0, 1)) } }))),
-    h('span.hbars-text.figure', x.text), x.note === undefined ? null : h('span.hbars-note.figure', x.note))));
+    h('span.hbars-text.figure', x.text), x.note === undefined ? null : h('span.hbars-note.figure', x.note)))));
 
   Object.assign(ML.charts, { columns, pairs, spans, strips, heat, spark, bars });
   ML.chartTools = { withTip, frame, axis, svg };
@@ -19404,7 +19603,7 @@ button.review-tile:hover {
       groups.map((group) => h('section.gantt-group', group.name ? h('h3.sub', group.name) : null, group.rows.map((row) => h('div.gantt-row',
         h('span.gantt-name', h('span.row-title', row.name), row.note ? h('span.meta', row.note) : null),
         h('span.gantt-track', lines(), bar(row),
-          (row.dots || []).filter((d) => d.date >= from && d.date <= to).map((d) => h(`span.gantt-dot${d.done ? '.is-done' : ''}`, { role: 'img', 'aria-label': d.title, title: d.title, style: { '--x': String(at(d.date) + 0.5 / total) } }))))))));
+          (row.dots || []).filter((d) => d.date >= from && d.date <= to).map((d) => h(`span.gantt-dot${d.done ? '.is-done' : ''}`, { role: 'img', 'aria-label': d.title, title: d.title, onclick: row.onOpen, style: { '--x': String(at(d.date) + 0.5 / total) } }))))))));
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -19975,7 +20174,7 @@ button.review-tile:hover {
             bowl,
             h('p.big', h('span.figure', ML.number(total)), h('span.meta', `${L('de', 'of')} ${ML.number(goal)} ml`)),
             h('div.water-actions', undo,
-              domain.profile().waterQuick.slice(0, 2).map((ml) => ui.button(`+${ML.number(ml)} ml`, { onClick: () => add(ml), key: `w${ml}` })),
+              domain.profile().waterQuick.slice(0, 2).map((ml) => ui.button(h('span', `+${ML.number(ml)}`, h('span.unit', ' ml')), { ariaLabel: `+${ML.number(ml)} ml`, onClick: () => add(ml), key: `w${ml}` })),
               ui.iconButton('ellipsis', L('Otra cantidad', 'Other amount'), () => askAmount(add), { key: 'wother' })));
         },
       },
@@ -20216,6 +20415,7 @@ button.review-tile:hover {
       const rows = ML.createRows(app, { onComplete: reward, justDone });
       const daily = ML.createDaily(app, { justDone, reward, celebrate: () => {}, update: () => update() });
       const grid = ML.createTimeGrid(app);
+      const twoColumns = root.matchMedia('(min-width: 44.01rem) and (max-width: 78rem)'); // las mismas medidas que en 47-planner.css
       const day = () => picked || domain.today();
 
       function goTo(date) {
@@ -20371,12 +20571,21 @@ button.review-tile:hover {
             past ? ui.button(closed ? L('Día cerrado', 'Day closed') : L('Cerrar el día', 'Close the day'), { icon: closed ? 'check' : 'moon', key: 'close-day', onClick: () => schedule.review(date) }) : null),
           ...[notice(date)].filter(Boolean),
           writingCard(date, 'intention', L('Intención', 'Intention'), 'compass', L('Qué haría que hoy valga la pena', 'What would make today worth it')),
-          h('div.today-grid',
-            h('div.plan-col.col-do', mustCard(date), tasksCard(date), notesCard(date)),
-            h('div.plan-col.col-hours', agendaCard(date)),
-            past ? h('div.plan-col.col-log', dailyCard('habits', date), ['water', 'sleep', 'mood'].filter(domain.moduleOn).map((id) => dailyCard(id, date))) : null,
-            past ? h('div.pair.evening', pageCards(date)) : null));
+          h('div.today-grid', columns(date, past)));
         page.classList.toggle('is-plan-only', !past);
+      }
+
+      /** Con dos columnas, los registros siguen debajo de cada una; así no queda un hueco a media página. */
+      function columns(date, past) {
+        const plan = [mustCard(date), tasksCard(date)];
+        const habits = past ? dailyCard('habits', date) : null;
+        const logs = past ? ['water', 'sleep', 'mood'].filter(domain.moduleOn).map((id) => dailyCard(id, date)) : [];
+        const [first, ...rest] = past ? pageCards(date) : [];
+        if (past && twoColumns.matches) {
+          return [h('div.plan-col.col-do.has-evening', plan, habits, notesCard(date), first), h('div.plan-col.col-hours.has-evening', agendaCard(date), logs, rest)];
+        }
+        return [h('div.plan-col.col-do', plan, notesCard(date)), h('div.plan-col.col-hours', agendaCard(date)),
+          past ? h('div.plan-col.col-log', habits, logs) : null, past ? h('div.pair.evening', first, rest) : null];
       }
 
       function update() {
@@ -20384,8 +20593,9 @@ button.review-tile:hover {
         ui.preserveFocus(page, draw);
       }
 
+      const unwatch = ui.watch([twoColumns], update);
       update();
-      return { update, refreshLook: update, destroy: grid.destroy, sheet: () => ML.sheets.day(app, day()) };
+      return { update, refreshLook: update, destroy() { unwatch(); grid.destroy(); }, sheet: () => ML.sheets.day(app, day()) };
     },
   };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -20399,12 +20609,16 @@ button.review-tile:hover {
   const L = (...a) => ML.L(...a);
 
   const DEFAULT_LAYOUT = {
-    main: ['agenda', 'tasks', 'focus'],
+    main: ['agenda', 'tasks', 'focus', 'deadlines'],
     mid: ['water', 'sleep', 'habits', 'goals'],
-    side: ['priorities', 'advice', 'mood', 'pond', 'deadlines', 'notes', 'quote'],
+    side: ['priorities', 'advice', 'mood', 'pond', 'notes', 'quote'],
   };
   const COLUMNS = Object.keys(DEFAULT_LAYOUT);
+  // en celular y tablet hay un solo orden, el mismo con la tablet acostada o parada; en tablet, lo del día se ve sin deslizar
   const DEFAULT_NARROW = ['priorities', 'advice', 'habits', 'water', 'sleep', 'agenda', 'tasks', 'focus', 'mood', 'pond', 'deadlines', 'goals', 'notes', 'quote'];
+  const DEFAULT_TABLET = ['priorities', 'agenda', 'habits', 'tasks', 'water', 'sleep', 'advice', 'focus', 'mood', 'pond', 'deadlines', 'goals', 'notes', 'quote'];
+  /** Varias columnas en una sola lista: la primera de cada una, luego la segunda… */
+  const weave = (lists) => Array.from({ length: Math.max(...lists.map((list) => list.length)) }, (_, i) => lists.map((list) => list[i]).filter(Boolean)).flat();
   // dos tarjetas chicas seguidas comparten renglón
   const SMALL = new Set(['water', 'sleep']);
 
@@ -20418,7 +20632,9 @@ button.review-tile:hover {
       const { store, domain, editors } = app;
       const D = ML.dates;
       const justDone = new Set();
-      const narrow = root.matchMedia('(max-width: 56rem)');
+      const narrow = root.matchMedia('(max-width: 78rem)');
+      const phone = root.matchMedia('(max-width: 44rem)');
+      const sides = new Map();
       let organizing = false;
       let showPast = false;
 
@@ -20435,7 +20651,8 @@ button.review-tile:hover {
       const notices = h('div.notices');
       const grid = h('div.home-grid');
       const tools = h('div.home-tools');
-      el.append(h('div.home-top', hero, today), notices, grid, tools);
+      const top = h('div.home-top', hero, today);
+      el.append(top, notices, grid, tools);
 
       /** Qué toca en este momento, o qué sigue. */
       function nowLine(now) {
@@ -20694,11 +20911,7 @@ button.review-tile:hover {
         });
       }
 
-      function openDeadline(item) {
-        if (item.kind === 'task') editors.task(item.id);
-        else if (item.kind === 'goal') editors.goal(item.id);
-        else if (item.kind === 'event') editors.event(item.id);
-      }
+      const openDeadline = (item) => app.rows.open(item.kind, item.id, item.date);
 
       /* ---------- Orden de los widgets ---------- */
 
@@ -20707,7 +20920,9 @@ button.review-tile:hover {
         const hidden = new Set(saved.hiddenWidgets || []);
         const known = Object.keys(WIDGETS).filter(domain.moduleOn);
         if (narrow.matches) {
-          const order = (saved.layoutNarrow || DEFAULT_NARROW).filter((id) => known.includes(id));
+          // quien en la tablet ya había acomodado las tres columnas conserva ese orden, leído de arriba abajo
+          const usual = phone.matches ? DEFAULT_NARROW : saved.layout?.mid ? weave(COLUMNS.map((c) => saved.layout[c] || [])) : DEFAULT_TABLET;
+          const order = (saved.layoutNarrow || usual).filter((id) => known.includes(id));
           for (const id of known) if (!order.includes(id)) order.push(id);
           return { columns: { narrow: order }, hidden };
         }
@@ -20752,13 +20967,13 @@ button.review-tile:hover {
         saveColumns(columns);
       }
 
-      function widget(id, column, now, half) {
+      function widget(id, column, now, half, { first, last } = {}) {
         const def = WIDGETS[id];
+        const arrow = (icon, label, delta, off, key) => Object.assign(ui.iconButton(icon, label, () => move(id, delta), { key: `${key}-${id}` }), { disabled: off });
         const meta = organizing ? null : def.meta?.(now);
         const controls = organizing
           ? h('span.inline',
-            ui.iconButton('arrow-up', L('Subir', 'Move up'), () => move(id, -1), { key: `up-${id}` }),
-            ui.iconButton('arrow-down', L('Bajar', 'Move down'), () => move(id, 1), { key: `down-${id}` }),
+            arrow('arrow-up', L('Subir', 'Move up'), -1, first, 'up'), arrow('arrow-down', L('Bajar', 'Move down'), 1, last, 'down'),
             column === 'narrow' ? null : ui.iconButton('arrow-left-right', L('Cambiar de columna', 'Switch column'), () => place(id, COLUMNS[(COLUMNS.indexOf(column) + 1) % COLUMNS.length]), { key: `swap-${id}` }),
             ui.iconButton('eye-off', L('Ocultar', 'Hide'), () => {
               app.prefs.set({ hiddenWidgets: [...new Set([...(app.prefs.get().hiddenWidgets || []), id])] });
@@ -20831,7 +21046,7 @@ button.review-tile:hover {
         if (app.safariSteps() && !app.prefs.get().installDismissed) {
           notices.appendChild(h('div.notice.is-info',
             ML.icon('download'),
-            h('p.grow', app.safariSteps(), ' ', L('La app instalada empieza vacía: lleva tus datos con un respaldo.', 'The installed app starts empty: bring your data with a backup.')),
+            h('p.grow', app.safariSteps(), ' ', app.safariRule(), ' ', L('La app instalada empieza vacía: lleva tus datos con un respaldo.', 'The installed app starts empty: bring your data with a backup.')),
             ui.button(L('Entendido', 'Got it'), { key: 'install-later', onClick: () => { app.prefs.set({ installDismissed: true }); update(); } })));
         }
         const reminder = app.backupReminder();
@@ -20841,6 +21056,22 @@ button.review-tile:hover {
           h('p.grow', reminder),
           ui.button(L('Hacer respaldo', 'Back up'), { onClick: () => app.exportBackup(), key: 'backup-now' }),
           ui.button(L('Mañana', 'Tomorrow'), { variant: 'ghost', key: 'backup-later', onClick: () => { app.prefs.set({ backupSnooze: Date.now() + 86400000 }); update(); } })));
+      }
+
+      /** Ancho de cada columna, en rem, si en tablet caben dos; 0 si no, como en el celular o con la letra muy grande. */
+      function halfWidth() {
+        const rem = parseFloat(root.getComputedStyle(document.documentElement).fontSize);
+        const width = (grid.clientWidth / rem - 1) / 2;
+        return narrow.matches && !phone.matches && width >= 19.5 ? width : 0;
+      }
+
+      /** Reparte las tarjetas para que las dos columnas terminen parejas. Cada una se queda de su lado hasta salir de Inicio o girar la tablet: así nada brinca al marcar una tarea. */
+      function share(pair, groups) {
+        for (const cards of groups) {
+          const { widget: id } = cards[0].dataset;
+          if (!sides.has(id)) sides.set(id, pair[1].offsetHeight < pair[0].offsetHeight ? 1 : 0);
+          pair[sides.get(id)].append(...cards);
+        }
       }
 
       function renderTools() {
@@ -20868,13 +21099,27 @@ button.review-tile:hover {
           const { columns, hidden } = layout();
           ML.clear(grid);
           grid.classList.toggle('is-organizing', organizing);
-          for (const [column, ids] of Object.entries(columns)) {
+          const width = organizing ? 0 : halfWidth();
+          const two = width > 0;
+          for (const node of [top, grid]) node.classList.toggle('is-two', two);
+          const groupsOf = (ids, column) => {
             const shown = ids.filter((id) => !hidden.has(id) && (organizing || !WIDGETS[id].when || WIDGETS[id].when(now)));
-            const halves = new Set();
-            shown.forEach((id, i) => {
-              if (SMALL.has(id) && SMALL.has(shown[i + 1]) && !halves.has(id)) { halves.add(id); halves.add(shown[i + 1]); }
-            });
-            const node = h(`div.home-col.col-${column}`, shown.map((id) => widget(id, column, now, halves.has(id))));
+            const groups = [];
+            for (let i = 0; i < shown.length; i += 1) {
+              const half = (!two || width >= 34) && SMALL.has(shown[i]) && SMALL.has(shown[i + 1]);
+              groups.push((half ? [shown[i], shown[i + 1]] : [shown[i]]).map((id) => widget(id, column, now, half, { first: id === shown[0], last: id === shown.at(-1) })));
+              if (half) i += 1;
+            }
+            return groups;
+          };
+          if (two) {
+            const pair = ['left', 'right'].map((side) => h(`div.home-col.col-${side}`));
+            grid.append(...pair);
+            share(pair, groupsOf(columns.narrow, 'narrow'));
+            return;
+          }
+          for (const [column, ids] of Object.entries(columns)) {
+            const node = h(`div.home-col.col-${column}`, groupsOf(ids, column).flat());
             if (organizing) {
               node.addEventListener('dragover', (e) => e.preventDefault());
               node.addEventListener('drop', (e) => {
@@ -20889,9 +21134,7 @@ button.review-tile:hover {
         ui.preserveFocus(tools, renderTools);
       }
 
-      const onWidth = () => update();
-      narrow.addEventListener('change', onWidth);
-      const offs = [app.focus.onChange(() => { if (!organizing) update(); }), app.focus.onTick(() => {
+      const offs = [ui.watch([narrow, phone, root.matchMedia('(orientation: portrait)')], () => { sides.clear(); update(); }), app.focus.onChange(() => { if (!organizing) update(); }), app.focus.onTick(() => {
         const live = grid.querySelector('.focus-live');
         if (live && app.focus.state?.status === 'running') live.textContent = app.focus.text();
       })];
@@ -20905,7 +21148,6 @@ button.review-tile:hover {
           update();
         },
         destroy() {
-          narrow.removeEventListener('change', onWidth);
           offs.forEach((off) => off());
           pond.destroy();
         },
@@ -21769,12 +22011,12 @@ button.review-tile:hover {
           h('div.cycle-bar', tabs(cycles, cycle), h('p.quiet.cycle-status', status(cycle, domain.today()), h('span.meta', ` · ${range(cycle.start, cycle.end)}`))),
           h('div.plan-grid',
             h('div.plan-col', goalsCard(cycle), scoreCard(cycle, weeks), weeksCard(cycle, weeks, week), weekCard(cycle, week)),
-            h('div.plan-col',
+            ui.side([
               textCard(cycle, 'expected', L('Resultados esperados', 'Expected results'), 'flag', L('Qué habrá cambiado al terminar las 12 semanas', 'What will be different after the 12 weeks')),
               kpiCard(cycle),
-              habitsCard(cycle),
               reviewCard(cycle, 'summary', L('Evaluación final', 'Final review'), 'clipboard-check', L('Qué se logró y qué no, con datos', 'What was achieved and what was not, with facts')),
-              reviewCard(cycle, 'lessons', L('Lecciones aprendidas', 'Lessons learned'), 'book-open', L('Qué repetirías y qué harías distinto', 'What you would repeat and what you would change')))));
+              reviewCard(cycle, 'lessons', L('Lecciones aprendidas', 'Lessons learned'), 'book-open', L('Qué repetirías y qué harías distinto', 'What you would repeat and what you would change')),
+            ], habitsCard(cycle))));
       }
 
       function update() {
@@ -21931,10 +22173,12 @@ button.review-tile:hover {
             : h('p.quiet', L('Sin objetivos para este mes.', 'No goals for this month.')));
       }
 
+      /** Fechas límite, eventos con estrella y recordatorios del mes. */
       function datesCard() {
         const items = [];
         for (const [date, info] of domain.calendar(first(), D.endOfMonth(first()))) {
           for (const d of info.deadlines) items.push({ date, icon: 'flag', text: d.title, done: d.done, open: () => rows.open(d.kind, d.id, date), key: `md-${d.kind}-${d.id}` });
+          for (const e of info.events.filter((x) => x.favorite && !domain.isRoutine(x))) items.push({ date, icon: 'star', text: e.title, open: () => editors.event(e.id, {}, date), key: `ms-${e.id}-${date}` });
           for (const e of info.reminders) items.push({ date, icon: 'bell', text: e.title, open: () => editors.event(e.id, {}, date), key: `mr-${e.id}-${date}` });
         }
         return ui.card([L('Fechas', 'Dates'), 'flag'], null,
@@ -21942,6 +22186,21 @@ button.review-tile:hover {
             h('span.lead', ML.icon(x.icon, { size: 16 })),
             h('button.row-body', { type: 'button', dataset: { key: x.key }, onclick: x.open }, h('span.row-title', x.text), h('span.meta.figure', D.fmtDayMonth(x.date))))))
             : h('p.quiet', L('Nada con fecha este mes.', 'Nothing dated this month.')));
+      }
+
+      /** Proyectos en marcha ese mes; sin ninguno, no ocupa lugar. */
+      function projectsCard() {
+        const list = domain.projectsDuring(first(), D.endOfMonth(first()));
+        if (!list.length) return null;
+        return ui.card([L('Proyectos activos', 'Active projects'), 'folder-kanban'],
+          ui.iconButton('arrow-right', L('Abrir Proyectos', 'Open Projects'), () => app.navigate('proyectos'), { key: 'month-projects' }),
+          h('ul.goals', list.map((p) => {
+            const value = domain.projectProgress(p);
+            const ends = p.due && p.due.slice(0, 7) === month;
+            return h('li.goal-row', h('button.goal', { type: 'button', dataset: { key: `mproject-${p.id}` }, onclick: () => app.navigate(`proyectos/${p.id}`) },
+              h('span.goal-head', ui.dot(ML.tone(domain.person(p.personId)?.color)), h('span.row-title', p.name), ends ? h('span.meta', L(`límite ${D.fmtDayMonth(p.due)}`, `due ${D.fmtDayMonth(p.due)}`)) : null,
+                h('span.meta.figure.goal-pct', value === null ? L('Sin datos', 'No data') : `${Math.round(value * 100)} %`)), ui.meter(value, p.name)));
+          })));
       }
 
       function habitsCard() {
@@ -22013,9 +22272,9 @@ button.review-tile:hover {
             h('span.spacer'),
             ui.toggle(L('Mostrar rutina', 'Show routine'), routine, (on) => { app.prefs.set({ monthRoutine: on }); update(); }, 'routine')),
           h('div.plan-grid',
-            h('div.plan-col', calendar(), prioritiesCard(), goalsCard(), textCard('notes', L('Notas', 'Notes'), 'sticky-note', L('Lo que no quieres olvidar de este mes', 'What you do not want to forget about this month')),
-              reviewCard()),
-            h('div.plan-col', dayPanel(), summaryCard(), datesCard(), habitsCard())));
+            h('div.plan-col', calendar(), h('div.plan-col.under', prioritiesCard(), goalsCard(),
+              textCard('notes', L('Notas', 'Notes'), 'sticky-note', L('Lo que no quieres olvidar de este mes', 'What you do not want to forget about this month')), reviewCard())),
+            h('div.plan-col', dayPanel(), h('div.plan-col.under', summaryCard(), datesCard(), projectsCard(), habitsCard()))));
       }
 
       function update() {
@@ -22206,14 +22465,14 @@ button.review-tile:hover {
       }
 
       Object.assign(memory, { monday, day });
-      phone.addEventListener('change', update);
+      const unwatch = ui.watch([phone], update);
       update();
       return {
         update,
         refreshLook: update,
         sheet: () => ML.sheets.week(app, monday),
         destroy() {
-          phone.removeEventListener('change', update);
+          unwatch();
           grid.destroy();
         },
       };
@@ -22285,6 +22544,8 @@ button.review-tile:hover {
           h('div.setting-text', h('span.setting-label', label), hint ? h('span.field-hint', hint) : null),
           h('div.setting-control', control));
 
+      const stacked = (node) => { node.classList.add('is-stacked'); return node; };
+
       const textSetting = (key, label, value, onSave, props = {}) =>
         ui.input({ value: value ?? '', 'aria-label': label, dataset: { key }, onchange: (e) => onSave(e.target.value.trim(), e.target), ...props });
 
@@ -22354,15 +22615,14 @@ button.review-tile:hover {
           onchange: (e) => { if (e.target.value) saveProfile({ [field]: e.target.value }); },
         });
         return panel('daily', L('Bienestar', 'Wellness'),
-          setting(L('Módulos', 'Modules'), h('div.stack', [...app.life.modules(), ['money', L('Finanzas', 'Finances')]].map(([id, name]) => ui.toggle(name, domain.moduleOn(id), (on) => domain.setModule(id, on), `module-${id}`))),
-            L('Lo que apagues se oculta; tus registros se conservan.', 'What you turn off is hidden; your records are kept.')),
+          stacked(setting(L('Módulos', 'Modules'), h('div.advice-rules', [...app.life.modules(), ['money', L('Finanzas', 'Finances')]].map(([id, name]) => ui.toggle(name, domain.moduleOn(id), (on) => domain.setModule(id, on), `module-${id}`))),
+            L('Lo que apagues se oculta; tus registros se conservan.', 'What you turn off is hidden; your records are kept.'))),
           setting(L('Agua al día (ml)', 'Water per day (ml)'), number('set-water', L('Agua al día', 'Water per day'), profile.waterGoal, 'waterGoal', 250, 8000, 50)),
           setting(L('Horas de sueño', 'Hours of sleep'), number('set-sleep', L('Horas de sueño', 'Hours of sleep'), profile.sleepGoal, 'sleepGoal', 3, 14, 0.5)),
           setting(L('Hora habitual de dormir', 'Usual bedtime'), time('set-bed', L('Hora habitual de dormir', 'Usual bedtime'), 'usualBed')),
           setting(L('Hora habitual de despertar', 'Usual wake time'), time('set-wake', L('Hora habitual de despertar', 'Usual wake time'), 'usualWake')));
       }
 
-      const stacked = (node) => { node.classList.add('is-stacked'); return node; };
       function advicePanel() {
         const { on, off, hidden } = domain.adviceState();
         const count = Object.keys(hidden).length;
@@ -22409,7 +22669,8 @@ button.review-tile:hover {
                 ui.toast(granted ? L('El navegador conservará tus datos', 'The browser will keep your data') : L('El navegador no lo concedió', 'The browser did not grant it'));
                 readStorage();
               },
-            }), L('El navegador podría borrar datos si falta espacio. Instalar la app suele evitarlo.', 'The browser may clear data when space runs low. Installing the app usually prevents it.'))
+            }), app.safariSteps() ? app.safariRule()
+              : L('El navegador podría borrar datos si falta espacio. Instalar la app suele evitarlo.', 'The browser may clear data when space runs low. Installing the app usually prevents it.'))
             : null,
           store.kind !== 'memory' && persisted === true ? h('p.panel-note', L('El navegador marcó tus datos para conservarlos.', 'The browser marked your data to be kept.')) : null);
       }
@@ -23537,8 +23798,11 @@ button.review-tile:hover {
 
       function tasksCard(p, now) {
         const all = domain.projectTasks(p);
-        const pending = all.filter((t) => !t.done);
-        const done = all.filter((t) => t.done);
+        // de lo que se repite cuenta su próxima fecha; si ya terminó de repetirse, está hecho
+        const next = new Map(all.filter((t) => t.repeat).map((t) => [t.id, domain.nextDate(t, now)]));
+        const isDone = (t) => (t.repeat ? !next.get(t.id) : t.done);
+        const pending = all.filter((t) => !isDone(t));
+        const done = all.filter(isDone);
         const input = ui.input({ placeholder: L('Añadir tarea a este proyecto', 'Add a task to this project'), maxLength: 200, 'aria-label': L('Añadir tarea a este proyecto', 'Add a task to this project'), dataset: { key: 'project-task-new' } });
         input.addEventListener('keydown', (event) => {
           if (event.key !== 'Enter' || !input.value.trim()) return;
@@ -23546,8 +23810,9 @@ button.review-tile:hover {
           input.value = '';
           domain.quickTask(title, { projectId: p.id, category: p.category || null });
         });
-        const text = (t) => [rows.meta(t), t.stageId ? (p.stages || []).find((s) => s.id === t.stageId)?.name : null, t.date ? short(t.date) : t.due ? L(`límite ${short(t.due)}`, `due ${short(t.due)}`) : null].filter(Boolean).join(' · ');
-        const item = (t) => rows.item(t, t.date || now, { opened, text: text(t), onToggle: (id) => { if (opened.has(id)) opened.delete(id); else opened.add(id); update(); } });
+        const dayOf = (t) => next.get(t.id) || t.date;
+        const text = (t) => [rows.meta(t, dayOf(t)), t.stageId ? (p.stages || []).find((s) => s.id === t.stageId)?.name : null, t.repeat && !next.get(t.id) ? L(`hasta ${short(t.repeat.until || t.date)}`, `until ${short(t.repeat.until || t.date)}`) : t.date ? short(dayOf(t)) : t.due ? L(`límite ${short(t.due)}`, `due ${short(t.due)}`) : null].filter(Boolean).join(' · ');
+        const item = (t) => rows.item(t, dayOf(t) || now, { opened, text: text(t), onToggle: (id) => { if (opened.has(id)) opened.delete(id); else opened.add(id); update(); } });
         return ui.card([L('Tareas', 'Tasks'), 'list-todo'], [all.length ? h('span.widget-meta', L(`${done.length} de ${all.length}`, `${done.length} of ${all.length}`)) : null,
           ui.iconButton('plus', L('Nueva tarea', 'New task'), () => editors.task(null, { projectId: p.id, date: null, category: p.category, stageId: domain.currentStage(p)?.id || null }), { key: 'project-task-add' })],
         pending.length ? h('ul.tasks', pending.map(item)) : all.length ? h('p.quiet', L('No queda ninguna pendiente.', 'Nothing left to do.')) : null, input,
@@ -23621,7 +23886,7 @@ button.review-tile:hover {
             tile(L('Fecha límite', 'Deadline'), p.due ? short(p.due) : '—', p.due && state.role !== 'done' ? away(p.due, now) : null, late(p, now) ? '.is-late' : ''),
             tile(L('Tiempo invertido', 'Time spent'), total ? D.fmtDuration(total) : '—', null)),
           h('div.plan-grid.project-grid', h('div.plan-col', stagesCard(p, now), tasksCard(p, now)),
-            h('div.plan-col', aboutCard(p), milestonesCard(p, now), projectTimeCard(p, now), linksCard(p), ui.card([L('Notas', 'Notes'), 'sticky-note'], null, notes.box))));
+            ui.side([aboutCard(p), milestonesCard(p, now)], [projectTimeCard(p, now), linksCard(p), ui.card([L('Notas', 'Notes'), 'sticky-note'], null, notes.box)])));
       }
 
       /* ---------- Página ---------- */
@@ -23794,9 +24059,8 @@ button.review-tile:hover {
               chart || h('p.quiet', L('Registra tus sesiones y aquí verás cuánto estudias cada semana.', 'Log your sessions and see here how much you study each week.'))),
             language ? ui.card([language.name, 'languages'], h('span.widget-meta', L('últimos 30 días', 'last 30 days')), skillsChart(language, 30, now)) : null,
             active.length ? ui.card([L('En curso', 'In progress'), 'graduation-cap'], null, h('ul.projects', active.map((x) => courseRow(x, now)))) : null),
-          h('div.plan-col',
-            ui.card([L('Leyendo', 'Reading'), 'book-open'], add(L('Nuevo libro', 'New book'), 'book-add', () => study.book()), reading.length ? h('ul.book-rows', reading.map(bookRow)) : h('p.quiet', L('Ningún libro abierto.', 'No book open.'))),
-            reviewsCard(reviews, now), articlesCard())),
+          ui.side([ui.card([L('Leyendo', 'Reading'), 'book-open'], add(L('Nuevo libro', 'New book'), 'book-add', () => study.book()), reading.length ? h('ul.book-rows', reading.map(bookRow)) : h('p.quiet', L('Ningún libro abierto.', 'No book open.'))),
+            reviewsCard(reviews, now)], articlesCard())),
         ];
       }
 
@@ -23825,10 +24089,10 @@ button.review-tile:hover {
             h('p.big', h('span.figure', week ? D.fmtDuration(week) : '0 min')), item.weekGoal ? ui.meter(Math.min(1, week / item.weekGoal), L('Avance de la semana', 'Week progress')) : null,
             h('p.sub', L('Registrar una sesión de', 'Log a session of')), h('div.tags', ML.skills.map((s) => h('button.tag', { type: 'button', dataset: { key: `skill-${s.id}` }, onclick: () => work.session(null, { learningId: item.id, skill: s.id }) }, s.name)))),
           ui.card([L('Por habilidad', 'By skill'), 'chart-column'], null, h('div.stack', range, skillsChart(item, memory.range, now)))),
-        h('div.plan-col',
+        ui.side([
           item.level || item.levelGoal ? ui.card([L('Nivel', 'Level'), 'trending-up'], null, levelPath(item)) : null,
           ui.card([L('Horas por semana', 'Hours per week'), 'calendar-range'], entries.length ? h('span.widget-meta', L(`${D.fmtDuration(minutesOf(entries))} en total`, `${D.fmtDuration(minutesOf(entries))} in total`)) : null, chart || h('p.quiet', L('Aún no hay sesiones.', 'No sessions yet.'))),
-          logCard(entries), item.notes ? ui.card([L('Notas', 'Notes'), 'sticky-note'], null, h('p.about-text', item.notes)) : null));
+        ], [logCard(entries), item.notes ? ui.card([L('Notas', 'Notes'), 'sticky-note'], null, h('p.about-text', item.notes)) : null]));
       }
 
       function languagesTab(now) {
@@ -23944,8 +24208,8 @@ button.review-tile:hover {
             h('p.meta', [x.unitsTotal ? L(`${ML.number(x.unitsDone || 0)} de ${ML.number(x.unitsTotal)} ${x.unitName || 'lecciones'}`, `${ML.number(x.unitsDone || 0)} of ${ML.number(x.unitsTotal)} ${x.unitName || 'lessons'}`) : x.hoursGoal ? L(`${D.fmtDuration(minutesOf(entries))} de ${ML.number(x.hoursGoal)} h`, `${D.fmtDuration(minutesOf(entries))} of ${ML.number(x.hoursGoal)} h`) : null, x.due ? `${L('límite', 'due')} ${short(x.due)}` : null].filter(Boolean).join(' · '))),
           ui.card([L('Tiempo', 'Time'), 'timer'], [entries.length ? h('span.widget-meta', D.fmtDuration(minutesOf(entries))) : null, add(L('Registrar tiempo', 'Log time'), 'learn-time', () => work.session(null, { learningId: x.id }))], chart || h('p.quiet', L('Aún no hay sesiones.', 'No sessions yet.'))),
           logCard(entries)),
-        h('div.plan-col', ui.card([L('Notas', 'Notes'), 'sticky-note'], null, notes.box), ownReviews(x, now),
-          tasks.length ? ui.card([L('Tareas', 'Tasks'), 'list-todo'], null, h('ul.rows', tasks.map((t) => rows.row(t, t.date || now)))) : null)));
+        ui.side(ui.card([L('Notas', 'Notes'), 'sticky-note'], null, notes.box), [ownReviews(x, now),
+          tasks.length ? ui.card([L('Tareas', 'Tasks'), 'list-todo'], null, h('ul.rows', tasks.map((t) => rows.row(t, t.date || now)))) : null])));
       }
 
       const back = (title, sub, actions, item, edit) => h('header.page-head.has-back',
@@ -24131,7 +24395,7 @@ button.review-tile:hover {
             tile(L('Ahorro', 'Savings'), round(m.saving), versus(m.saving, before.saving)), tile(L('Te queda', 'Left over'), round(m.left), L('ingresos menos gastos y ahorro', 'income minus expenses and savings'), m.left < 0 ? '.is-late' : '')),
           h('div.plan-grid', h('div.plan-col', trendCard(month), splitCard(month), ui.card([L('Últimos movimientos', 'Latest entries'), 'receipt'], add(L('Nuevo movimiento', 'New entry'), 'tx-add', () => forms.movement()),
             recent.length ? h('ul.rows.is-stacked', recent.map((t) => entryRow(t, { withDate: true }))) : h('p.quiet', L(`Sin movimientos en ${monthName(month)}.`, `No entries in ${monthName(month)}.`)))),
-          h('div.plan-col', budgetCard(month), dueCard(now), ui.card([L('Ahorro', 'Savings'), 'piggy-bank'], add(L('Nueva meta de ahorro', 'New savings goal'), 'saving-add', () => forms.saving()), goals.length ? h('ul.goals', goals.map((s) => savingLine(s, now))) : h('p.quiet', L('Ponle nombre y cantidad a lo que quieres lograr.', 'Give a name and an amount to what you want to reach.'))))),
+          ui.side(budgetCard(month), [dueCard(now), ui.card([L('Ahorro', 'Savings'), 'piggy-bank'], add(L('Nueva meta de ahorro', 'New savings goal'), 'saving-add', () => forms.saving()), goals.length ? h('ul.goals', goals.map((s) => savingLine(s, now))) : h('p.quiet', L('Ponle nombre y cantidad a lo que quieres lograr.', 'Give a name and an amount to what you want to reach.')))])),
         ];
       }
 
@@ -24145,7 +24409,7 @@ button.review-tile:hover {
         if (!list.length && !free.length) return [budgetCard(month)];
         const [spent, amount] = [sum(list, (b) => b.spent), sum(list, (b) => b.amount)];
         return [h('div.plan-grid', h('div.plan-col', list.length ? ui.card([L('Por categoría', 'By category'), 'target'], ui.iconButton('pencil', L('Cambiar presupuesto', 'Change budget'), () => forms.budget(month), { key: 'budget-edit' }), h('ul.budgets', list.map(budgetRow))) : budgetCard(month)),
-          h('div.plan-col', list.length ? ui.card([L('Total del mes', 'Month total'), 'wallet'], null, h('p.big', h('span.figure', round(spent))), h(`div.budget-meter${spent > amount ? '.is-over' : ''}`, ui.meter(Math.min(1, spent / amount), L('Presupuesto usado', 'Budget used'))),
+          ui.side(list.length ? ui.card([L('Total del mes', 'Month total'), 'wallet'], null, h('p.big', h('span.figure', round(spent))), h(`div.budget-meter${spent > amount ? '.is-over' : ''}`, ui.meter(Math.min(1, spent / amount), L('Presupuesto usado', 'Budget used'))),
             h(`p.meta${spent > amount ? '.is-late' : ''}`, spent > amount ? L(`${round(spent - amount)} más de lo que planeaste`, `${round(spent - amount)} more than planned`) : L(`de ${round(amount)}. Quedan ${round(amount - spent)}`, `of ${round(amount)}. ${round(amount - spent)} left`))) : null,
           free.length ? ui.card([L('Sin límite', 'No limit'), 'tag'], h('span.widget-meta', round(sum(free, (x) => x.amount))), h('ul.rows', free.map((x) => h('li.row', icon(x.category), h('span.row-body', h('span.row-title', x.category.name)), h('span.figure.amount', round(x.amount)))))) : null))];
       }
@@ -24480,7 +24744,7 @@ button.review-tile:hover {
             ui.iconButton('ellipsis', L('Opciones del Diario', 'Journal options'), options, { key: 'journal-options' })),
           h('div.plan-grid.journal-grid',
             h('div.plan-col', any ? searchCard() : null, ...listCards()),
-            h('div.plan-col', promptCard(), any ? calendarCard() : null, tagsCard(), rereadCard())));
+            ui.side([promptCard(), any ? calendarCard() : null], [tagsCard(), rereadCard()])));
       }
 
       /* ---------- Una entrada ---------- */
@@ -24622,17 +24886,16 @@ button.review-tile:hover {
           const next = `${text ? `${text}\n\n` : ''}## ${question}\n`;
           put(area, 0, area.value.length, next, [next.length, next.length]);
         };
-        const side = h('div.plan-col');
+        const side = ui.side();
         const drawSide = () => {
           const day = current().date;
           const mood = ML.moodRow(app, day, 'jmood');
-          ML.clear(side).append(...[
-            editing ? ui.card([L('Preguntas', 'Questions'), 'lightbulb'], ui.iconButton('pencil', L('Cambiar las preguntas', 'Change the questions'), editPrompts, { key: 'prompts-edit' }),
-              h('p.quiet', L('Toca una para añadirla al texto.', 'Tap one to add it to the text.')), h('ul.rows', domain.prompts().map((q, i) => h('li.row', h('button.row-body', { type: 'button', dataset: { key: `ask-${i}` }, onclick: () => ask(q) }, h('span.row-title', q)))))) : null,
-            editing ? ui.card([L('Etiquetas', 'Tags'), 'tag'], null, tagEditor()) : null,
-            mood ? ui.card([L('Ánimo de ese día', 'Mood that day'), 'smile'], null, mood) : null,
-            dayCard(day),
-          ].filter(Boolean));
+          const feeling = mood ? ui.card([L('Ánimo de ese día', 'Mood that day'), 'smile'], null, mood) : null;
+          const cards = editing ? [[
+            ui.card([L('Preguntas', 'Questions'), 'lightbulb'], ui.iconButton('pencil', L('Cambiar las preguntas', 'Change the questions'), editPrompts, { key: 'prompts-edit' }),
+              h('p.quiet', L('Toca una para añadirla al texto.', 'Tap one to add it to the text.')), h('ul.rows', domain.prompts().map((q, i) => h('li.row', h('button.row-body', { type: 'button', dataset: { key: `ask-${i}` }, onclick: () => ask(q) }, h('span.row-title', q)))))),
+          ], [ui.card([L('Etiquetas', 'Tags'), 'tag'], null, tagEditor()), feeling, dayCard(day)]] : [[feeling], [dayCard(day)]];
+          cards.forEach((list, i) => ML.clear(side.children[i]).append(...list.filter(Boolean)));
         };
         drawSide();
         // la anterior y la siguiente, en el orden en que se leen
@@ -25394,7 +25657,7 @@ button.review-tile:hover {
           h('p.meta.stats-note', compareNote(p, before, all)),
           h('div.plan-grid.stats-grid',
             h('div.plan-col', mainCard(p, all, before), timeCard(p), habitsCard(p, than), cyclesCard(p), weekdaysCard(p)),
-            h('div.plan-col', balanceCard(p), goalsCard(p), hoursCard(p), subjectsCard(p))));
+            ui.side([balanceCard(p), goalsCard(p)], [hoursCard(p), subjectsCard(p)])));
       }
 
       function update() {
@@ -25550,7 +25813,7 @@ button.review-tile:hover {
         ML.clear(page).append(...[
           h('header.page-head', h('h1.page-title', L('Revisiones', 'Reviews')), h('span.spacer'), lockButton()),
           dueCard(),
-          h('div.plan-grid', h('div.plan-col', pastCard()), h('div.plan-col', streakCard(), compareCard())),
+          h('div.plan-grid', h('div.plan-col', pastCard()), ui.side(streakCard(), compareCard())),
         ]);
       }
 
@@ -25769,11 +26032,11 @@ button.review-tile:hover {
             ask(L('Algo más de este día', 'Anything else about this day'), 'feather', free, 'day-free', (text) => write({ free: text }), L('Lo que quieras recordar', 'Whatever you want to remember'))),
           h('div.review-finish', h('p.grow.quiet', L('Es la misma página de Reflexión de tu diario.', 'It is the same Reflection page as in your journal.')),
             closed ? h('p.review-closed', ML.icon('check', { size: 16 }), L('Día cerrado', 'Day closed')) : ui.button(L('Cerrar el día', 'Close the day'), { variant: 'primary', icon: 'moon', key: 'review-close-day', onClick: () => { ui.flushAutosave(); schedule.review(date); } }))),
-          h('div.plan-col',
+          ui.side(
             ui.card([L('Tareas', 'Tasks'), 'list-todo'], tasks.length ? h('span.widget-meta', `${tasks.filter((t) => domain.taskDone(t, date)).length}/${tasks.length}`) : null,
               tasks.length ? h('ul.rows', tasks.map((t) => rows.row(t, date, { prefix: 'rday', text: '' }))) : quiet(L('Sin tareas ese día.', 'No tasks that day.'))),
-            mood ? ui.card([date === now ? L('¿Cómo estás?', 'How are you?') : L('Cómo te sentiste', 'How you felt'), 'smile'], null, mood) : null,
-            facts.length ? ui.card([L('Ese día', 'That day'), 'sun'], null, h('ul.rows', facts.map((x) => h('li.row', h('span.win-icon', ML.icon(x.icon, { size: 16 })), h('button.row-body', { type: 'button', onclick: () => app.navigate(x.route) }, h('span.row-title', x.text)))))) : null)));
+            [mood ? ui.card([date === now ? L('¿Cómo estás?', 'How are you?') : L('Cómo te sentiste', 'How you felt'), 'smile'], null, mood) : null,
+            facts.length ? ui.card([L('Ese día', 'That day'), 'sun'], null, h('ul.rows', facts.map((x) => h('li.row', h('span.win-icon', ML.icon(x.icon, { size: 16 })), h('button.row-body', { type: 'button', onclick: () => app.navigate(x.route) }, h('span.row-title', x.text)))))) : null])));
       }
 
       /* ---------- Dos periodos frente a frente ---------- */
@@ -25911,8 +26174,8 @@ button.review-tile:hover {
         const saved = domain.lists().map((r) => ({ id: r.id, name: r.name, icon: 'bookmark', filter: r.filter }));
         const tags = domain.tags();
         return h('nav.widget.lists-nav', { 'aria-label': L('Listas', 'Lists') },
-          h('div.list-links', ML.smartLists().map(link), saved.length ? h('h3.sub', L('Mis listas', 'My lists')) : null, saved.map(link)),
-          tags.length ? h('div.list-tags', h('h3.sub', L('Etiquetas', 'Tags')), h('div.tags', tags.slice(0, 40).map((t) => h('button.tag', {
+          h('div.list-links', ML.smartLists().map(link), saved.length ? h('h2.sub', L('Mis listas', 'My lists')) : null, saved.map(link)),
+          tags.length ? h('div.list-tags', h('h2.sub', L('Etiquetas', 'Tags')), h('div.tags', tags.slice(0, 40).map((t) => h('button.tag', {
             type: 'button', 'aria-pressed': String(ML.fold(list.tag) === ML.fold(t.name)), dataset: { key: `ltag-${t.name}` }, onclick: () => openList(ML.fold(list.tag) === ML.fold(t.name) ? 'pendientes' : `etiqueta-${t.name}`),
           }, t.name, h('span.meta', String(t.count)))))) : null);
       }
@@ -26054,7 +26317,7 @@ button.review-tile:hover {
         const tags = (r.tags || []).map((t) => `#${t}`).join(' ');
         if (r.type === 'task') {
           // al marcarla cuenta como hecha hoy; si se repite, el día en que toca
-          const on = r.repeat ? D.range(now, D.addDays(now, 60)).find((d) => D.occursOn(r, d)) || r.date : now;
+          const on = r.repeat ? domain.nextDate(r, now) || r.date : now;
           const text = [day, rows.meta(r, on), group === 'category' || r.projectId ? null : ML.categoryName(r.category), tags].filter(Boolean).join(' · ');
           return rows.row(r, on, { prefix: 'list', text, extra: [star(r), ui.iconButton('ellipsis', `${L('Opciones de', 'Options for')} ${r.title}`, (event) => schedule.taskMenu(event.currentTarget, r, r.repeat ? on : r.date), { key: `list-menu-${r.id}`, class: 'row-menu' })] });
         }
@@ -26089,7 +26352,7 @@ button.review-tile:hover {
           if (left <= 0) break;
           const shown = g.items.slice(0, left);
           left -= shown.length;
-          card.append(h('div.group', g.name ? h('h3', g.name, h('span.meta.figure', ` ${ML.number(g.items.length)}`)) : null, h('ul.rows', shown.map((r) => line(r, group, g.id)))));
+          card.append(h('div.group', g.name ? h('h2', g.name, h('span.meta.figure', ` ${ML.number(g.items.length)}`)) : null, h('ul.rows', shown.map((r) => line(r, group, g.id)))));
         }
         const total = ML.util.sum(domain.groupItems(found, group), (g) => g.items.length);
         if (total > limit) card.append(h('div.inline', ui.button(L(`Ver más (${ML.number(total - limit)})`, `Show more (${ML.number(total - limit)})`), { key: 'list-more', onClick: () => { limit += PAGE * 2; update(true); } })));
@@ -26131,6 +26394,86 @@ button.review-tile:hover {
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
+/* Guía breve: cómo usar la app cada día y qué hacer con los datos. Vive dentro de la app para tenerla a mano sin internet */
+(function (root) {
+  'use strict';
+  const ML = root.ML || (root.ML = {});
+  if (!root.document) return;
+  const { h, ui } = ML;
+  const L = (...a) => ML.L(...a);
+
+  /** Temas de la guía: [id, icono, título, renglones]. */
+  ML.guideTopics = (year) => [
+    ['day', 'sun', L('Cada día', 'Every day'), [
+      L('En la mañana abre Hoy: escribe tu intención, elige hasta tres imprescindibles y mira la agenda.', 'In the morning open Today: write your intention, pick up to three must-dos and look at the schedule.'),
+      L('Durante el día marca lo que haces y suma el agua. Con Nuevo, o la tecla N, anotas algo sin salir de donde estás.', 'During the day check off what you do and add your water. With New, or the N key, you jot something down without leaving the page.'),
+      L('En la noche toca Cerrar el día y decide qué pasa con lo que quedó. Nada se mueve solo.', 'At night tap Close the day and decide what happens with what was left. Nothing moves by itself.'),
+      L('Un día en blanco no cuenta como falla: queda sin registro.', 'A blank day does not count as a miss: it stays with no record.'),
+    ]],
+    ['week', 'calendar-range', L('Cada semana', 'Every week'), [
+      L('En Semana, Organizar pone tu plantilla, duplica la semana o reparte tareas en los huecos. Ves la propuesta antes de aceptarla.', 'In Week, Organize adds your template, duplicates the week or spreads tasks over free slots. You see the proposal before accepting it.'),
+      L('Escribe tres prioridades y dales un lugar. Arrastra los bloques o, en el celular, tócalos para cambiar día y hora.', 'Write three priorities and give them a slot. Drag the blocks or, on your phone, tap them to change day and time.'),
+      L('En Revisiones, la semana ya trae el resumen de tus datos. Contesta solo lo que te sirva.', 'In Reviews, the week already brings a summary of your data. Answer only what helps you.'),
+    ]],
+    ['goals', 'target', L('Objetivos y ciclos', 'Goals and cycles'), [
+      L(`En Mi ${year} defines cada objetivo y cómo se mide: tareas, un hábito, un proyecto, libros, una marca o un número tuyo.`, `In My ${year} you define each goal and how it is measured: tasks, a habit, a project, books, a best mark or a number of your own.`),
+      L('En Ciclos, el puntaje es acciones estratégicas hechas entre planeadas. La referencia es 85 % y puedes cambiarla.', 'In Cycles, the score is strategic actions done out of planned. The reference is 85% and you can change it.'),
+      L('Una tarea cuenta para ese puntaje si enciendes Acción estratégica al editarla.', 'A task counts toward that score if you turn on Strategic action when you edit it.'),
+    ]],
+    ['backup', 'hard-drive', L('Respaldar', 'Back up'), [
+      L('En Ajustes, Datos y respaldos, toca Exportar. El archivo lleva todo: registros, fotos y ajustes.', 'In Settings, Data and backups, tap Export. The file carries everything: records, photos and settings.'),
+      L('Con contraseña el archivo va cifrado. Si la olvidas, no se puede abrir.', 'With a password the file is encrypted. If you forget it, it cannot be opened.'),
+      L('Guárdalo fuera de este aparato, en tu nube o en una memoria. La app te lo recuerda cada semana, o cuando elijas.', 'Keep it off this device, in your cloud or on a drive. The app reminds you every week, or whenever you choose.'),
+      L('Las copias automáticas sirven para volver atrás aquí mismo. Si borras los datos del navegador, se van con ellos.', 'Automatic copies let you go back on this device. If you clear the browser data, they go too.'),
+    ]],
+    ['restore', 'archive-restore', L('Recuperar tus datos', 'Get your data back'), [
+      L('En Ajustes, Datos y respaldos, toca Importar. Si la app está vacía, el botón está en la bienvenida.', 'In Settings, Data and backups, tap Import. If the app is empty, the button is on the welcome screen.'),
+      L('Combinar junta lo que tienes con lo del archivo y conserva el cambio más reciente. Reemplazar todo deja solo lo del archivo.', 'Merge joins what you have with the file and keeps the latest change. Replace everything leaves only what is in the file.'),
+      L('Antes de reemplazar, la app te ofrece guardar una copia de lo actual.', 'Before replacing, the app offers to save a copy of what you have.'),
+      L('Lo que borraste hace poco está en la Papelera, en Ajustes.', 'What you deleted recently is in the Trash, in Settings.'),
+    ]],
+    ['devices', 'tablet-smartphone', L('En tus otros aparatos', 'On your other devices'), [
+      L('Cada aparato guarda sus propios datos; no se sincronizan solos.', 'Each device keeps its own data; they do not sync by themselves.'),
+      L('Para pasar los cambios, exporta en uno, lleva el archivo al otro e impórtalo con Combinar.', 'To carry changes over, export on one, take the file to the other and import it with Merge.'),
+      L('Lo más cómodo es registrar en uno y pasar los cambios una vez por semana.', 'The easiest way is to log on one and carry the changes over once a week.'),
+    ]],
+    ['install', 'download', L('Instalarla como app', 'Install it as an app'), [
+      L('iPhone o iPad: en Safari, Compartir y Agregar a inicio. Android: en el menú de Chrome, Agregar a la pantalla principal e Instalar.', 'iPhone or iPad: in Safari, Share and Add to Home Screen. Android: in the Chrome menu, Add to home screen and Install.'),
+      L('Mac: en Safari, Archivo y Agregar al Dock. Windows o Linux: en Chrome o Edge, el icono de instalar de la barra de direcciones.', 'Mac: in Safari, File and Add to Dock. Windows or Linux: in Chrome or Edge, the install icon in the address bar.'),
+      L('En iPhone y iPad, instalarla protege tus datos: Safari borra los de un sitio tras siete días de uso sin abrirlo.', 'On iPhone and iPad, installing it protects your data: Safari clears a site’s data after seven days of use without opening it.'),
+      L('La app instalada puede empezar vacía. Lleva tus datos con un respaldo.', 'The installed app may start empty. Bring your data with a backup.'),
+      L('Después de abrirla una vez, funciona sin internet.', 'After you open it once, it works offline.'),
+    ]],
+    ['alerts', 'bell', L('Recordatorios y otros calendarios', 'Reminders and other calendars'), [
+      L('Un recordatorio avisa a su hora si la app está abierta.', 'A reminder alerts you at its time if the app is open.'),
+      L('Para que el teléfono avise con la app cerrada, usa Exportar ICS en Ajustes y abre el archivo con su calendario.', 'For your phone to alert you with the app closed, use Export ICS in Settings and open the file with its calendar.'),
+      L('Google Calendar importa ese archivo solo desde una computadora.', 'Google Calendar imports that file only from a computer.'),
+    ]],
+    ['print', 'printer', L('Imprimir o guardar en PDF', 'Print or save as PDF'), [
+      L('Imprimir está en el menú Más. Hoy, Semana y Mes salen como hojas para papel; lo demás, como se ve.', 'Print is in the More menu. Today, Week and Month come out as paper sheets; the rest, as you see it.'),
+      L('Para un PDF, elige Guardar como PDF en la ventana de impresión.', 'For a PDF, choose Save as PDF in the print window.'),
+    ]],
+    ['privacy', 'lock', L('Privacidad', 'Privacy'), [
+      L('Tus datos se quedan en este navegador. La app no los envía a ningún lado.', 'Your data stays in this browser. The app does not send it anywhere.'),
+      L('Finanzas y Diario pueden llevar contraseña; esas secciones se guardan cifradas.', 'Finances and Journal can have a password; those sections are stored encrypted.'),
+      L('Una ventana privada borra todo al cerrarse. No la uses para tu registro diario.', 'A private window erases everything when it closes. Do not use it for your daily log.'),
+    ]],
+  ];
+
+  ML.createGuide = (app) => {
+    /** Abre la guía; con un tema, ya desplegado. */
+    return function openGuide(topic) {
+      const topics = ML.guideTopics(app.domain.planYear());
+      ui.dialog({
+        title: L('Guía breve', 'Quick guide'),
+        body: h('div.guide', topics.map(([id, icon, title, lines]) => h('details.guide-topic', { name: 'guide', open: id === topic, dataset: { topic: id } },
+          h('summary', ui.chip(icon), h('h3', title), ML.icon('chevron-down', { size: 16 })),
+          h('ul.plain.bullets', lines.map((line) => h('li', line)))))),
+      });
+    };
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
 /* Buscador global y paleta de acciones (Ctrl o Cmd + K) */
 (function (root) {
   'use strict';
@@ -26169,6 +26512,7 @@ button.review-tile:hover {
         ...app.sections().map((v) => ({
           icon: v.icon, label: `${L('Ir a', 'Go to')} ${v.title(domain)}`, run: () => app.navigate(v.route),
         })),
+        { icon: 'circle-question-mark', label: L('Abrir la guía breve', 'Open the quick guide'), run: () => app.guide() },
         { icon: 'palette', label: L('Cambiar entre tema claro y oscuro', 'Switch light and dark theme'), run: () => app.toggleTheme() },
         { icon: 'download', label: L('Exportar respaldo', 'Export backup'), run: () => app.exportBackup() },
         { icon: 'upload', label: L('Importar respaldo', 'Import backup'), run: () => app.importBackup() },
@@ -26292,6 +26636,11 @@ button.review-tile:hover {
     return navigator.maxTouchPoints > 1
       ? L('Para usarla como app, toca Compartir y agrégala a la pantalla de inicio.', 'To use it like an app, tap Share and add it to your Home Screen.')
       : L('Para usarla como app, abre el menú Archivo y agrégala al Dock.', 'To use it like an app, open the File menu and add it to the Dock.');
+  }
+  /** Safari borra lo que guarda un sitio tras siete días de uso sin abrirlo. Lo que está en la pantalla de inicio queda fuera de esa regla; de lo que está en el Dock, Apple no lo dice. */
+  function safariRule() {
+    const rule = L('Safari borra los datos de un sitio tras siete días de uso sin abrirlo.', 'Safari clears a site’s data after seven days of use without opening it.');
+    return `${rule} ${navigator.maxTouchPoints > 1 ? L('Con la app en la pantalla de inicio no pasa.', 'With the app on the Home Screen, it does not.') : L('Guarda respaldos.', 'Keep backups.')}`;
   }
 
   async function boot() {
@@ -26673,7 +27022,7 @@ button.review-tile:hover {
     const app = {
       store, domain, editors, prefs, vault, reducedMotion, applyLook, toggleTheme, backupReminder, exportBackup, importBackup, undo, copies, restoreCopy,
       canInstall: () => Boolean(installPrompt),
-      safariSteps,
+      safariSteps, safariRule,
       async install() {
         const prompt = installPrompt;
         if (!prompt) return;
@@ -26713,6 +27062,7 @@ button.review-tile:hover {
     ].filter(Boolean);
     app.exports = ML.createExports(app);
     app.print = ML.createPrint({ view: () => view, flush: () => ui.flushAutosave() }).print;
+    app.guide = ML.createGuide(app);
     palette = ML.createPalette(app);
 
     /* ---------- Estructura y navegación ---------- */
@@ -26757,13 +27107,15 @@ button.review-tile:hover {
       dialog = ui.dialog({
         title: L('Secciones', 'Sections'),
         body: h('nav.sections', { 'aria-label': L('Secciones', 'Sections') }, [{ title: L('Planear', 'Plan'), views: PLAN() }, ...GROUPS()].map((g) => h('div.section-group', h('h3.sub', g.title), h('div.choices', g.views.map(link),
-          g.last ? h('button.choice', { type: 'button', dataset: { key: 'print' }, onclick: () => { dialog.close(); app.print(); } }, ML.icon('printer'), h('span', L('Imprimir', 'Print'))) : null)))),
+          g.last ? [h('button.choice', { type: 'button', dataset: { key: 'guide' }, onclick: () => { dialog.close(); app.guide(); } }, ML.icon('circle-question-mark'), h('span', L('Guía', 'Guide'))),
+            h('button.choice', { type: 'button', dataset: { key: 'print' }, onclick: () => { dialog.close(); app.print(); } }, ML.icon('printer'), h('span', L('Imprimir', 'Print')))] : null)))),
       });
     }
 
     /** En pantallas anchas, un menú junto a las pestañas. */
     const showMore = (event) => ui.menu(event.currentTarget, GROUPS().flatMap((g) => [{ heading: g.title },
       ...g.views.map((v) => ({ label: v.title(domain), icon: v.icon, current: v.route === currentRoute().view.route, onClick: () => app.navigate(v.route) })),
+      g.last ? { label: L('Guía breve', 'Quick guide'), icon: 'circle-question-mark', onClick: () => app.guide() } : null,
       g.last ? { label: L('Imprimir esta sección', 'Print this section'), icon: 'printer', onClick: () => app.print() } : null]));
 
     function renderShell() {
@@ -26944,8 +27296,7 @@ button.review-tile:hover {
       root.scrollTo(0, 0);
       if (!main.contains(document.activeElement)) main.focus({ preventScroll: true }); // hay secciones que ya dejan el cursor listo para escribir
     });
-    darkQuery.addEventListener('change', applyLook);
-    motionQuery.addEventListener('change', applyLook);
+    ui.watch([darkQuery, motionQuery], applyLook);
 
     const tick = () => {
       if (document.hidden || !main?.isConnected || document.querySelector('dialog[open], .menu')) return;
@@ -26953,6 +27304,31 @@ button.review-tile:hover {
       refresh();
     };
     setInterval(tick, 60000);
+
+    /** Recordatorios: avisan a su hora con la app abierta. Los que pasaron mientras no la veías salen al volver, solo los de hoy. */
+    const REMINDED = 'mylife-planner.reminded';
+    let reminded = `${domain.today()}T${ML.dates.nowHM(domain.profile().timeZone)}`; // la primera vez no hay nada atrasado que avisar
+    const recall = () => { try { reminded = root.localStorage.getItem(REMINDED) || reminded; } catch { /* sin almacenamiento basta con la memoria */ } };
+    function remind() {
+      if (!main?.isConnected || document.querySelector('dialog[open]')) return;
+      const D = ML.dates;
+      const { timeZone, timeFormat } = domain.profile();
+      const [today, clock] = [domain.today(), D.nowHM(timeZone)];
+      const now = `${today}T${clock}`;
+      recall(); // otra pestaña pudo haber avisado ya
+      if (reminded === now) return;
+      const due = domain.eventsOn(today).filter((e) => e.kind === 'reminder' && e.start && e.start <= clock && `${today}T${e.start}` > reminded);
+      if (due.length && document.hidden && !app.focus.canNotify()) return; // nadie lo vería: espera a que vuelvas
+      reminded = now;
+      try { root.localStorage.setItem(REMINDED, now); } catch { /* igual que arriba */ }
+      for (const e of due.slice(-3)) {
+        const at = D.fmtTime(e.start, timeFormat);
+        const label = D.toMin(clock) - D.toMin(e.start) > 2 ? L(`Recordatorio de las ${at}`, `Reminder for ${at}`) : L('Recordatorio', 'Reminder');
+        if (document.hidden || !document.hasFocus()) app.focus.notify(e.title, label, `mylife-reminder-${e.id}`);
+        if (!document.hidden) ui.toast(`${label}: ${e.title}`, { key: `reminder-${e.id}`, timeout: 20000, actionLabel: L('Ver', 'View'), onAction: () => app.editors.event(e.id, {}, today) });
+      }
+    }
+    setInterval(remind, 15000);
 
     /** Copia del día, sin estorbar: poco después de abrir y al cambiar de fecha si la app sigue abierta. */
     let copiedOn = null;
@@ -26976,7 +27352,7 @@ button.review-tile:hover {
     const persistNow = () => { ui.flushAutosave(); store.flush(); };
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) persistNow();
-      else tick();
+      else { tick(); remind(); }
     });
     root.addEventListener('pagehide', persistNow);
 
@@ -26985,6 +27361,7 @@ button.review-tile:hover {
     paintLook();
     if (domain.profile().onboarded) renderShell();
     else welcome();
+    remind();
     if (openError) console.warn('Almacenamiento no disponible:', openError);
 
     /* ---------- Instalación como app (solo por https o en localhost) ---------- */
